@@ -31,6 +31,7 @@ h3{font-size:16px;margin-bottom:8px}
 .tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--bd);padding:0 8px;position:sticky;top:0;z-index:5}
 .tabs button{border:0;background:none;padding:14px 14px;font-weight:700;color:var(--gr);cursor:pointer;border-bottom:4px solid transparent;white-space:nowrap}
 .tabs button.on{color:var(--ng);border-bottom-color:var(--am)}
+.ayuda{background:var(--am2);border-bottom:1px solid var(--bd);padding:9px 16px;font-size:14px;color:var(--ng)}
 .pill{background:var(--ro);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:5px}
 main{max-width:980px;margin:0 auto;padding:16px}
 .card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
@@ -106,6 +107,25 @@ const ROLES = { admin: 'Administrador', almacenista: 'Almacén', gerente: 'Encar
 const ESTADOS = { EN_TRANSITO: ['En camino', 'bajo'], RECIBIDO: ['Recibido', 'ok'], CON_DIFERENCIAS: ['Con diferencias', 'rev'] };
 const TIPOS = { SALIDA: 'Salida', ENTRADA: 'Entrada', ENVIO_SALIDA: 'Envío (sale)', ENVIO_ENTRADA: 'Envío (llega)', AJUSTE: 'Ajuste' };
 
+const AYUDA = {
+  Entradas: 'Registra la mercancía que llega al almacén.',
+  Salidas: 'Anota lo que se saca del almacén.',
+  Inventario: 'Existencias por producto, ajustes, mínimos y requisición.',
+  'Envíos': 'Manda mercancía entre sucursales y confirma lo que llega.',
+  'Catálogo': 'Alta y edición de productos.',
+  Movimientos: 'Historial de entradas, salidas, envíos y ajustes.',
+  Usuarios: 'Personas con acceso, contraseñas y PIN.'
+};
+const TUTO = {
+  Entradas: 'Aquí se registra la mercancía que llega al almacén. Se busca el producto por nombre, SKU o alias, se escribe cuánto llegó (por caja, bulto o la presentación que tenga) y se guarda. Se suma al inventario de la sucursal.',
+  Salidas: 'Aquí se anota lo que se saca del almacén. Se busca el producto por nombre, SKU o alias, se escribe la cantidad y se registra. En la tablet, cada persona confirma con su PIN de 4 dígitos para saber quién lo sacó.',
+  Inventario: 'Muestra cuánto hay de cada producto en la sucursal. Desde aquí se ajusta por merma, daño o conteo real (siempre con un motivo), se cambia el mínimo de cada producto y se ve la requisición: lo que está por debajo del mínimo y hay que pedir a Otay.',
+  'Envíos': 'Sirve para mandar mercancía de una sucursal a otra: se elige desde dónde y hacia dónde, y los productos. Al crear el envío se descuenta del origen. Cuando llega, quien recibe cuenta lo que llegó y hasta entonces se suma a su inventario.',
+  'Catálogo': 'Aquí se dan de alta y se editan los productos: nombre, alias para encontrarlos más fácil, categoría, unidad y presentación. El SKU se genera solo.',
+  Movimientos: 'Historial de todo lo que ha pasado: entradas, salidas, envíos y ajustes, con fecha y quién lo hizo. Se puede filtrar por fechas e imprimir.',
+  Usuarios: 'Aquí se crean las personas que usan el sistema, se les asigna contraseña y PIN, se restablecen y se desactivan. Solo pueden hacerlo quienes tienen autorización.'
+};
+
 const S = { sesion: null, tab: null, suc: null, cat: [], catListo: false, inv: {}, pendientes: 0, invSuc: null };
 
 /* ---------- Utilidades ---------- */
@@ -127,7 +147,6 @@ const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 const fmt = n => Number(n).toLocaleString('es-MX', { maximumFractionDigits: 3 });
 const parseNum = s => (String(s).trim() === '' ? NaN : Number(String(s).replace(',', '.')));
 const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Tijuana' });
-const generarClave = () => { const a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 8; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
 
 let toastT;
 function toast(msg, mal) {
@@ -364,6 +383,36 @@ async function iniciarApp() {
   armarMarco();
   refrescarPendientes();
   await mostrarTab();
+  let visto = false;
+  try { visto = localStorage.getItem(claveTutorial()); } catch (e) {}
+  if (!visto) tutorial();
+}
+
+const claveTutorial = () => 'tutorialJacobo_' + user().usuario + (S.sesion.tablet ? '_tablet' : '');
+
+function tutorial() {
+  const intro = S.sesion.tablet
+    ? 'Esta tablet sirve para registrar las salidas de almacén. Cada persona se identifica con su PIN de 4 dígitos.'
+    : 'Este es el sistema de almacén de Jacobo. A continuación se explica para qué sirve cada pestaña. Esto solo aparece la primera vez que se entra.';
+  const pasos = [['Bienvenido', intro]].concat(tabsDisponibles().map(t => [t, TUTO[t]]));
+  let i = 0;
+  const titulo = el('h2', {}), texto = el('p', { style: 'line-height:1.5' }), cuenta = el('p', { class: 'hint' });
+  const fin = () => { velo.remove(); try { localStorage.setItem(claveTutorial(), '1'); } catch (e) {} };
+  const omitir = el('button', { class: 'btn gris', onclick: fin }, 'Omitir');
+  const atras = el('button', { class: 'btn gris', onclick: () => { i--; pintar(); } }, 'Atrás');
+  const sig = el('button', { class: 'btn am', onclick: () => { if (i === pasos.length - 1) fin(); else { i++; pintar(); } } });
+  const velo = el('div', { class: 'velo' }, el('div', { class: 'modal' }, titulo, texto, cuenta, el('div', { class: 'acc' }, omitir, atras, sig)));
+  function pintar() {
+    const ultimo = i === pasos.length - 1;
+    titulo.textContent = pasos[i][0];
+    texto.textContent = pasos[i][1];
+    cuenta.textContent = (i + 1) + ' de ' + pasos.length;
+    atras.style.display = i ? '' : 'none';
+    omitir.style.display = ultimo ? 'none' : '';
+    sig.textContent = ultimo ? 'Entendido' : 'Siguiente';
+  }
+  pintar();
+  document.body.append(velo);
 }
 
 function armarMarco() {
@@ -376,11 +425,12 @@ function armarMarco() {
     const s = el('select', { title: 'Sucursal de trabajo', onchange: () => { S.suc = s.value; mostrarTab(); }, value: S.suc }, SUCURSALES.map(x => el('option', { value: x }, x)));
     barra.append(s);
   }
+  if (!tablet) barra.append(el('button', { class: 'btn', onclick: cambiarMiClave }, 'Contraseña'));
   barra.append(el('button', { class: 'btn', onclick: cerrarSesion }, tablet ? 'Cerrar tablet' : 'Salir'));
   const tabs = tabsDisponibles();
   const nav = el('nav', { class: 'tabs', id: 'tabs' });
   if (tabs.length > 1) tabs.forEach(t => nav.append(el('button', { 'data-tab': t, onclick: () => { S.tab = t; mostrarTab(); } }, t, t === 'Envíos' ? el('span', { class: 'pill', id: 'pill', style: 'display:none' }) : null)));
-  $('#app').replaceChildren(barra, tabs.length > 1 ? nav : '', el('main', { id: 'vista' }));
+  $('#app').replaceChildren(barra, tabs.length > 1 ? nav : '', el('div', { class: 'ayuda', id: 'ayuda' }), el('main', { id: 'vista' }));
 }
 
 async function refrescarPendientes() {
@@ -401,6 +451,7 @@ function pintarPill() {
 async function mostrarTab() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
   pintarPill();
+  $('#ayuda').textContent = AYUDA[S.tab];
   const box = $('#vista');
   box.replaceChildren(el('p', { class: 'vacio' }, 'Cargando…'));
   const vistas = { Salidas: vSalidas, Inventario: vInventario, Entradas: vEntradas, 'Envíos': vEnvios, 'Catálogo': vCatalogo, Movimientos: vMovimientos, Usuarios: vUsuarios };
@@ -765,7 +816,7 @@ function formUsuario(u, despues) {
     usuario: el('input', { value: u ? u.usuario : '', autocapitalize: 'none', disabled: !!u }),
     rol: el('select', { value: u ? u.rol : 'produccion' }, Object.keys(ROLES).filter(r => rol() === 'admin' || r !== 'admin').map(r => el('option', { value: r }, ROLES[r]))),
     sucursal: el('select', { value: u ? u.sucursal : sucTrabajo(), disabled: rol() !== 'admin' }, SUCURSALES.map(s => el('option', { value: s }, s))),
-    clave: el('input', { value: generarClave() })
+    clave: el('input', { placeholder: 'Escribe la contraseña (mínimo 6)', autocomplete: 'off' })
   };
   const activo = el('input', { type: 'checkbox' });
   activo.checked = u ? u.activo : true;
@@ -797,8 +848,20 @@ function formUsuario(u, despues) {
     }]);
 }
 
+function cambiarMiClave() {
+  const actual = el('input', { type: 'password', autocomplete: 'current-password' });
+  const nueva = el('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Mínimo 6 caracteres' });
+  modal('Cambiar mi contraseña', el('div', {}, el('label', {}, 'Contraseña actual'), actual, el('label', {}, 'Contraseña nueva'), nueva),
+    [{ texto: 'Cancelar', clase: 'gris', cerrar: true }, {
+      texto: 'Guardar', clase: 'am', fn: async () => {
+        await api('cambiarClave', { actual: actual.value, nueva: nueva.value });
+        toast('Contraseña cambiada');
+      }
+    }]);
+}
+
 function reinicioClave(u) {
-  const clave = el('input', { value: generarClave() });
+  const clave = el('input', { placeholder: 'Escribe la nueva contraseña (mínimo 6)', autocomplete: 'off' });
   modal('Nueva contraseña · ' + u.nombre, el('div', {}, el('label', {}, 'Contraseña'), clave),
     [{ texto: 'Cancelar', clase: 'gris', cerrar: true }, {
       texto: 'Guardar', clase: 'am', fn: async () => {
@@ -817,6 +880,16 @@ function reinicioPin(u) {
       }
     }]);
 }
+
+/* ---------- Bloqueo por inactividad (10 min, no aplica a la tablet) ---------- */
+let ultimaActividad = Date.now();
+['click', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { ultimaActividad = Date.now(); }, true));
+setInterval(() => {
+  if (S.sesion && !S.sesion.tablet && Date.now() - ultimaActividad > 600000) {
+    cerrarSesion();
+    toast('Sesión cerrada por inactividad. Entra de nuevo.');
+  }
+}, 15000);
 
 /* ---------- Arranque ---------- */
 (async function () {
