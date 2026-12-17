@@ -24,16 +24,32 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.gris{background:#fff;color:var(--ng);border:1.5px solid var(--bd)}
 .btn.chico{min-height:38px;padding:7px 12px;font-size:14px}
 .btn.grande{width:100%;font-size:18px;min-height:58px;margin-top:14px}
-.barra{background:var(--ng);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{background:var(--am);color:var(--ng);font-weight:900;padding:6px 12px;border-radius:8px;letter-spacing:.5px}
-.barra .quien{flex:1;min-width:140px;font-size:14px;line-height:1.3}
-.barra .quien small{color:#c9c9cc;display:block}
-.barra select{width:auto;min-height:40px;padding:6px 10px}
-.barra .btn{min-height:40px;padding:6px 14px;background:#3a3a3d}
+.barra{background:var(--ng);color:#fff;padding:8px 10px;display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.logo{background:var(--am);color:var(--ng);font-weight:900;padding:5px 9px;border-radius:8px;letter-spacing:.5px;font-size:14px;flex:none}
+.barra .quien{flex:1;min-width:0;font-size:14px;line-height:1.3}
+.barra .quien b,.barra .quien small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barra .quien small{color:#c9c9cc}
+.barra select{width:auto;min-height:38px;padding:4px 8px;flex:none}
+.barra .btn{min-height:38px;padding:6px 10px;background:#3a3a3d;font-size:14px;flex:none}
+.barra .i{display:none}
+@media(max-width:520px){.barra .l{display:none}.barra .i{display:inline}}
 .tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--bd);padding:0 8px;position:sticky;top:0;z-index:5}
 .tabs button{border:0;background:none;padding:14px 14px;font-weight:700;color:var(--gr);cursor:pointer;border-bottom:4px solid transparent;white-space:nowrap}
 .tabs button.on{color:var(--ng);border-bottom-color:var(--am)}
-.ayuda{background:var(--am2);border-bottom:1px solid var(--bd);padding:9px 16px;font-size:14px;color:var(--ng)}
+.ayuda{background:var(--am2);border-bottom:1px solid var(--bd);padding:6px 14px;font-size:13px;color:var(--ng)}
+.ayuda:empty{display:none}
+.tabs .titulo{padding:14px 8px;font-weight:700;color:var(--gr);white-space:nowrap}
+.tabs button.volver{color:var(--ng)}
+.inicio{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:760px){.inicio{grid-template-columns:repeat(3,1fr)}}
+.gran{position:relative;background:#fff;border:2px solid var(--bd);border-radius:16px;padding:14px 12px;text-align:left;cursor:pointer;min-height:112px;display:flex;flex-direction:column;gap:4px;font-family:inherit}
+.gran:active{background:var(--am2)}
+.gran .ico{font-size:28px;line-height:1}
+.gran b{font-size:17px;color:var(--ng)}
+.gran small{color:var(--gr);font-size:13px;line-height:1.25}
+.gran .pill{position:absolute;top:10px;right:10px;margin:0}
+.estado{border-left:6px solid var(--am)}
+.mas summary{cursor:pointer;font-weight:700;padding:10px 2px}
 .pill{background:var(--ro);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:5px}
 main{max-width:980px;margin:0 auto;padding:16px}
 .card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
@@ -64,6 +80,18 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--gr)}
 td.n,th.n{text-align:right}
 .tablaw{overflow-x:auto}
 .tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--bg);color:var(--gr)}
+.tag.ok{background:#d6f5e3;color:#1b7f4b}
+.tag.ama{background:#fff1b8;color:#8a5a00}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin-top:6px}
+.cfgfila{display:grid;grid-template-columns:1.7fr 1fr auto;grid-template-areas:"nom nom est" "hay min mas" "ext ext ext";gap:4px 8px;align-items:end;padding:10px 12px;margin-bottom:8px}
+.c-nom{grid-area:nom;min-width:0}.c-est{grid-area:est;text-align:right}.c-hay{grid-area:hay}.c-min{grid-area:min}.c-mas{grid-area:mas}.c-ext{grid-area:ext}
+.c-hay .f2{display:flex;gap:4px}.c-hay .f2 input{flex:1;min-width:0}.c-hay .f2 select{width:66px;flex:none;padding:4px}
+@media(min-width:760px){.cfgfila{grid-template-columns:2.4fr 1.4fr 1fr auto 120px;grid-template-areas:"nom hay min mas est" "ext ext ext ext ext"}}
+.cfg label,.cfgfila label{margin:0 0 2px;font-size:12px}
+.cfgfila input[type=checkbox],.cfgchk input[type=checkbox],.cfgbarra input[type=checkbox]{width:22px;min-height:0;height:22px;flex:none;padding:0}
+.cfgfila.hecho{border-left:6px solid #2fb36d}
+.cfgfila.na{opacity:.55}
+.cfgbarra{position:sticky;bottom:0;background:#fff;border-top:3px solid #f5c518;padding:10px 0;display:flex;gap:12px;align-items:center;z-index:5}
 .tag.bajo{background:var(--nf);color:var(--nj)}
 .tag.rev{background:var(--rf);color:var(--ro)}
 .tag.ok{background:var(--vf);color:var(--vd)}
@@ -109,7 +137,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxndytbXA3p4z_id7yFYv0t
 const SUCURSALES = ['Otay', 'Río', 'Monarca'];
 const ROLES = { admin: 'Administrador', almacenista: 'Almacén', gerente: 'Encargado', produccion: 'Producción' };
 const ESTADOS = { PEDIDA: ['Pedida', 'bajo'], EN_TRANSITO: ['En camino', 'bajo'], RECIBIDA: ['Recibida', 'ok'], CON_DIFERENCIAS: ['Con diferencias', 'rev'], SIN_ENVIO: ['Sin envío', ''], CANCELADA: ['Cancelada', ''] };
-const TIPOS = { SALIDA: 'Salida', ENTRADA: 'Entrada', ENVIO_SALIDA: 'Requisición (sale)', ENVIO_ENTRADA: 'Requisición (llega)', AJUSTE: 'Ajuste', MERMA: 'Merma' };
+const TIPOS = { SALIDA: 'Salida', ENTRADA: 'Entrada', ENVIO_SALIDA: 'Requisición (sale)', ENVIO_ENTRADA: 'Requisición (llega)', AJUSTE: 'Ajuste', MERMA: 'Merma', CONTEO: 'Conteo inicial' };
 
 const AYUDA = {
   Entradas: 'Registra la mercancía que llega al almacén.',
@@ -119,6 +147,7 @@ const AYUDA = {
   'Catálogo': 'Alta y edición de productos.',
   Proveedores: 'Empresas y personas de contacto, con WhatsApp.',
   Movimientos: 'Historial de entradas, salidas, envíos y ajustes.',
+  Configuración: 'Contar lo que hay, confirmar la unidad y poner el mínimo de cada producto. Se puede hacer por partes.',
   Reportes: 'Qué entra, qué sale, la merma y lo que casi no se usa.',
   Usuarios: 'Personas con acceso, contraseñas y PIN.'
 };
@@ -130,6 +159,7 @@ const TUTO = {
   'Catálogo': 'Aquí se dan de alta y se editan los productos: nombre, alias para encontrarlos más fácil, categoría, unidad y presentación. El SKU se genera solo.',
   Proveedores: 'Aquí se registran las empresas y, dentro de cada una, las personas con las que se tiene contacto (vendedores, repartidores...). Cada persona tiene un botón de WhatsApp que abre el chat con un mensaje general listo para enviar.',
   Movimientos: 'Historial de todo lo que ha pasado: entradas, salidas, envíos y ajustes, con fecha y quién lo hizo. Se puede filtrar por fechas e imprimir.',
+  Configuración: 'Para arrancar: por cada producto se confirma la unidad (kg, L, pza), se escribe cuánto hay hoy y cuál es el mínimo. Lo que no se maneja en la sucursal se marca como tal. Se puede hacer por partes y se guarda con el PIN. Conviene que almacén Otay confirme primero las unidades.',
   Reportes: 'Resumen para administración, por sucursal y por fechas: qué entró, qué salió, cuánta merma hubo, qué es lo que más se usa, qué tiene existencia pero no ha tenido salidas, y qué se pierde entre el envío y la recepción.',
   Usuarios: 'Aquí se crean las personas que usan el sistema, se les asigna contraseña y PIN, se restablecen y se desactivan. Solo pueden hacerlo quienes tienen autorización.'
 };
@@ -199,6 +229,9 @@ function imprimir(titulo, sub, tabla) {
 }
 
 /* ---------- API ---------- */
+// Lo que ya se vio se muestra al instante y se actualiza por detrás. Cualquier escritura borra ese caché.
+const LECTURAS = new Set(['login', 'yo', 'catalogo', 'inventario', 'listarRequisiciones', 'masPedidos', 'reporte', 'consumo', 'configInicial', 'listarProveedores', 'movimientos', 'listarUsuarios']);
+const cacheVistas = new Map();
 async function api(action, data) {
   let r;
   try {
@@ -210,6 +243,7 @@ async function api(action, data) {
     if (j.code === 'AUTH' && action !== 'login') cerrarSesion();
     throw new Error(j.error || 'Error');
   }
+  if (!LECTURAS.has(action)) { cacheVistas.clear(); S.consumo = {}; }
   return j;
 }
 
@@ -217,7 +251,7 @@ async function api(action, data) {
 function guardarSesion() { try { (S.sesion.tablet ? localStorage : sessionStorage).setItem('almacenJacobo', JSON.stringify(S.sesion)); } catch (e) {} }
 function cerrarSesion() {
   try { localStorage.removeItem('almacenJacobo'); sessionStorage.removeItem('almacenJacobo'); } catch (e) {}
-  S.sesion = null; S.tab = null; S.catListo = false; S.inv = {};
+  S.sesion = null; S.tab = null; S.catListo = false; S.inv = {}; S.consumo = {}; S.area = null; cacheVistas.clear();
   pintarLogin();
 }
 
@@ -241,6 +275,28 @@ async function cargarInv(suc) {
   const m = {};
   r.filas.forEach(f => (m[f.sku] = f));
   S.inv[suc] = m;
+}
+
+async function cargarConsumo(suc) {
+  S.consumo = S.consumo || {};
+  const c = S.consumo[suc];
+  if (c && Date.now() - c.t < 300000) return c.d;
+  const d = await api('consumo', { sucursal: suc });
+  S.consumo[suc] = { t: Date.now(), d };
+  return d;
+}
+// Días que alcanza lo que hay, según lo que se gasta al día (solo si hay al menos 3 días de salidas registradas)
+function alcanceDe(f, cons) {
+  const x = cons && cons.dias >= 3 && cons.productos[f.p ? f.p.sku : f.sku];
+  if (!x || !(x.diario > 0) || !(f.stock > 0)) return null;
+  return f.stock / x.diario;
+}
+function txtAlcance(d) {
+  if (d == null) return '—';
+  if (d < 1) return 'menos de 1 día';
+  if (d >= 30) return '30+ días';
+  const n = Math.round(d);
+  return '≈ ' + n + (n === 1 ? ' día' : ' días');
 }
 
 function aplicarStocks(stocks) {
@@ -385,7 +441,7 @@ function tabsDisponibles() {
   if (r === 'produccion') return user().autoriza ? ['Salidas', 'Usuarios'] : ['Salidas'];
   const t = ['Entradas', 'Salidas', 'Inventario', 'Requisición'];
   if (r === 'admin' || r === 'almacenista') t.push('Catálogo', 'Proveedores');
-  t.push('Movimientos');
+  t.push('Configuración', 'Movimientos');
   if (r === 'admin') t.push('Reportes');
   if (user().autoriza) t.push('Usuarios');
   return t;
@@ -394,7 +450,7 @@ function tabsDisponibles() {
 async function iniciarApp() {
   S.suc = user().sucursal;
   S.catListo = false;
-  S.tab = tabsDisponibles()[0];
+  S.tab = usaInicio() ? 'Inicio' : tabsDisponibles()[0];
   armarMarco();
   refrescarPendientes();
   await mostrarTab();
@@ -409,7 +465,9 @@ function tutorial() {
   const intro = S.sesion.tablet
     ? 'Esta tablet sirve para registrar las salidas de almacén. Cada persona se identifica con su PIN de 4 dígitos.'
     : 'Este es el sistema de almacén de Jacobo. A continuación se explica para qué sirve cada pestaña. Esto solo aparece la primera vez que se entra.';
-  const pasos = [['Bienvenido', intro]].concat(tabsDisponibles().map(t => [t, TUTO[t]]));
+  const pasos = usaInicio()
+    ? [['Bienvenido', 'Este es el sistema de almacén de Jacobo. En la pantalla de inicio están los botones de lo que se necesita según el puesto; "Más opciones" tiene el resto. Para regresar, se toca "← Inicio". Esto solo aparece la primera vez que se entra.']]
+    : [['Bienvenido', intro]].concat(tabsDisponibles().map(t => [t, TUTO[t]]));
   let i = 0;
   const titulo = el('h2', {}), texto = el('p', { style: 'line-height:1.5' }), cuenta = el('p', { class: 'hint' });
   const fin = () => { velo.remove(); try { localStorage.setItem(claveTutorial(), '1'); } catch (e) {} };
@@ -440,12 +498,12 @@ function armarMarco() {
     const s = el('select', { title: 'Sucursal de trabajo', onchange: () => { S.suc = s.value; mostrarTab(); }, value: S.suc }, SUCURSALES.map(x => el('option', { value: x }, x)));
     barra.append(s);
   }
-  if (!tablet) barra.append(el('button', { class: 'btn', onclick: cambiarMiClave }, 'Contraseña'));
+  if (!tablet) barra.append(el('button', { class: 'btn', title: 'Cambiar mi contraseña', onclick: cambiarMiClave }, el('span', { class: 'l' }, 'Contraseña'), el('span', { class: 'i' }, '🔑')));
   barra.append(el('button', { class: 'btn', onclick: cerrarSesion }, tablet ? 'Cerrar tablet' : 'Salir'));
   const tabs = tabsDisponibles();
   const nav = el('nav', { class: 'tabs', id: 'tabs' });
-  if (tabs.length > 1) tabs.forEach(t => nav.append(el('button', { 'data-tab': t, onclick: () => { S.tab = t; mostrarTab(); } }, t, t === 'Requisición' ? el('span', { class: 'pill', id: 'pill', style: 'display:none' }) : null)));
-  $('#app').replaceChildren(barra, tabs.length > 1 ? nav : '', el('div', { class: 'ayuda', id: 'ayuda' }), el('main', { id: 'vista' }));
+  if (!usaInicio() && tabs.length > 1) tabs.forEach(t => nav.append(el('button', { 'data-tab': t, onclick: () => { S.tab = t; mostrarTab(true); } }, t, t === 'Requisición' ? el('span', { class: 'pill', style: 'display:none' }) : null)));
+  $('#app').replaceChildren(barra, usaInicio() || tabs.length > 1 ? nav : '', el('div', { class: 'ayuda', id: 'ayuda' }), el('main', { id: 'vista' }));
 }
 
 async function refrescarPendientes() {
@@ -460,21 +518,115 @@ async function refrescarPendientes() {
 const puedoSurtir = e => e.estado === 'PEDIDA' && (rol() === 'admin' || e.origen === user().sucursal);
 const puedoRecibir = e => e.estado === 'EN_TRANSITO' && (rol() === 'admin' || (rol() === 'gerente' && e.destino === user().sucursal));
 function pintarPill() {
-  const p = $('#pill');
-  if (!p) return;
-  p.textContent = S.pendientes;
-  p.style.display = S.pendientes ? 'inline' : 'none';
+  document.querySelectorAll('.pill').forEach(p => { p.textContent = S.pendientes || 0; p.style.display = S.pendientes ? 'inline' : 'none'; });
 }
 
-async function mostrarTab() {
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+/* ---------- Inicio por área ---------- */
+const BOTONES = {
+  Inventario: ['📦', '¿Cómo andamos?', 'Lo que hay, lo que falta y para cuántos días alcanza'],
+  'Requisición': ['🛒', 'Pedir y recibir', 'Pedir a almacén y recibir lo que viene en camino'],
+  Entradas: ['🚚', 'Llegó mercancía', 'Registrar lo que llegó con su nota'],
+  Configuración: ['📝', 'Contar', 'Contar lo que hay y poner mínimos'],
+  Salidas: ['📤', 'Salidas', 'Anotar lo que se saca'],
+  Proveedores: ['📞', 'Proveedores', 'Contactos y pedir faltantes'],
+  'Catálogo': ['🗂️', 'Catálogo', 'Productos, unidades y presentaciones'],
+  Movimientos: ['🧾', 'Movimientos', 'Historial de lo que ha pasado'],
+  Reportes: ['📊', 'Reportes', 'Qué se usa mucho y qué casi no'],
+  Usuarios: ['👥', 'Usuarios', 'Altas, contraseñas y PIN']
+};
+const BOTONES_ALMACEN = {
+  'Requisición': ['📋', 'Surtir pedidos', 'Lo que piden las sucursales'],
+  Inventario: ['📦', 'Inventario', 'Existencias, alcance y mínimos'],
+  Entradas: ['🚚', 'Entradas', 'Registrar lo que llega de proveedores']
+};
+const AREAS = {
+  gerente: { nombre: 'Gerente', principales: ['Inventario', 'Requisición', 'Entradas', 'Configuración'], mas: ['Salidas', 'Movimientos', 'Usuarios'] },
+  almacenista: { nombre: 'Almacén', principales: ['Requisición', 'Entradas', 'Inventario', 'Configuración', 'Proveedores', 'Catálogo'], mas: ['Salidas', 'Movimientos', 'Usuarios'] },
+  admin: { nombre: 'Administración', principales: ['Inventario', 'Requisición', 'Entradas', 'Salidas', 'Configuración', 'Reportes'], mas: ['Catálogo', 'Proveedores', 'Movimientos', 'Usuarios'] }
+};
+const usaInicio = () => !S.sesion.tablet && rol() !== 'produccion';
+const tituloTab = t => (t === 'Inicio' ? 'Inicio' : ((rol() === 'almacenista' && BOTONES_ALMACEN[t]) || BOTONES[t] || [0, t])[1]);
+const irA = t => { S.tab = t; mostrarTab(true); };
+
+async function vInicio(box) {
+  const suc = sucTrabajo();
+  const area = rol() === 'admin' ? (S.area || 'admin') : rol();
+  const def = AREAS[area];
+  const permitidas = tabsDisponibles();
+  const boton = t => {
+    const [ico, titulo, sub] = (area === 'almacenista' && BOTONES_ALMACEN[t]) || BOTONES[t];
+    return el('button', { class: 'gran', onclick: () => irA(t) }, el('span', { class: 'ico' }, ico), el('b', {}, titulo), el('small', {}, sub),
+      t === 'Requisición' ? el('span', { class: 'pill', style: S.pendientes ? '' : 'display:none' }, S.pendientes || 0) : null);
+  };
+  const estado = el('div', { class: 'card estado' }, el('p', { class: 'hint', style: 'margin:0' }, 'Revisando ' + suc + '…'));
+  (async () => {
+    try {
+      await cargarInv(suc);
+      const cons = await cargarConsumo(suc).catch(() => null);
+      let bajos = 0, acaba = 0, conStock = 0;
+      Object.values(S.inv[suc] || {}).forEach(f => {
+        if (f.stock > 0) conStock++;
+        if (f.minimo > 0 && f.stock < f.minimo) bajos++;
+        else { const a = alcanceDe({ stock: f.stock, sku: f.sku }, cons); if (a != null && a <= 3) acaba++; }
+      });
+      let contenido;
+      if (!conStock) contenido = [el('b', {}, suc), ' todavía no tiene existencias registradas. Entra a ', el('b', {}, 'Contar'), ' para empezar.'];
+      else if (bajos || acaba) contenido = [el('b', {}, suc + ': '), bajos + (bajos === 1 ? ' producto por pedir' : ' productos por pedir') + ' · ' + acaba + (acaba === 1 ? ' por acabarse' : ' por acabarse '), ' ', el('button', { class: 'btn chico gris', onclick: () => irA('Inventario') }, 'Ver')];
+      else contenido = [el('b', {}, suc + ': '), 'todo en orden por ahora.'];
+      estado.replaceChildren(el('p', { style: 'margin:0' }, ...contenido));
+    } catch (e) { estado.replaceChildren(el('p', { class: 'hint', style: 'margin:0' }, 'No se pudo revisar el inventario ahora.')); }
+  })();
+  const verComo = rol() === 'admin'
+    ? el('div', { style: 'margin-bottom:10px' }, el('label', {}, 'Ver el inicio como'),
+      (() => { const sel = el('select', { onchange: () => { S.area = sel.value; mostrarTab(); } }, Object.keys(AREAS).map(k => el('option', { value: k }, AREAS[k].nombre))); sel.value = area; return sel; })())
+    : null;
+  const mas = def.mas.filter(t => permitidas.includes(t));
+  box.replaceChildren(...[
+    el('h2', {}, 'Hola, ' + user().nombre.split(' ')[0]),
+    verComo, estado,
+    el('div', { class: 'inicio' }, def.principales.filter(t => permitidas.includes(t)).map(boton)),
+    mas.length ? el('details', { class: 'mas' }, el('summary', {}, 'Más opciones'), el('div', { class: 'inicio' }, mas.map(boton))) : null].filter(Boolean));
+}
+
+function marcarNav() {
+  const nav = $('#tabs');
+  if (!nav) return;
+  if (usaInicio()) {
+    nav.style.display = S.tab === 'Inicio' ? 'none' : '';
+    nav.replaceChildren(el('button', { class: 'volver', onclick: () => irA('Inicio') }, '← Inicio'), el('span', { class: 'titulo' }, tituloTab(S.tab)));
+  } else nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+}
+
+const VIGENCIA_CACHE = 10 * 60 * 1000;
+// usarCache: al entrar desde el menú se muestra al instante lo último que se vio y se actualiza por detrás.
+async function mostrarTab(usarCache) {
+  const turno = (S.turno = (S.turno || 0) + 1);
+  marcarNav();
   pintarPill();
-  $('#ayuda').textContent = AYUDA[S.tab];
+  $('#ayuda').textContent = AYUDA[S.tab] || '';
   const box = $('#vista');
-  box.replaceChildren(el('p', { class: 'vacio' }, 'Cargando…'));
-  const vistas = { Salidas: vSalidas, Inventario: vInventario, Entradas: vEntradas, 'Requisición': vRequisicion, 'Catálogo': vCatalogo, Proveedores: vProveedores, Movimientos: vMovimientos, Reportes: vReportes, Usuarios: vUsuarios };
-  try { await vistas[S.tab](box); }
-  catch (e) { if (S.sesion) box.replaceChildren(el('p', { class: 'vacio' }, e.message)); }
+  const vistas = { Inicio: vInicio, Salidas: vSalidas, Inventario: vInventario, Entradas: vEntradas, 'Requisición': vRequisicion, 'Catálogo': vCatalogo, Proveedores: vProveedores, Movimientos: vMovimientos, Configuración: vConfig, Reportes: vReportes, Usuarios: vUsuarios };
+  const guardable = S.tab !== 'Inicio';
+  const clave = S.tab + '|' + sucTrabajo();
+  const previo = usarCache && guardable ? cacheVistas.get(clave) : null;
+  const vivo = !!previo && Date.now() - previo.t < VIGENCIA_CACHE;
+  let tocado = false;
+  if (vivo) {
+    const marca = () => { tocado = true; };
+    previo.nodo.addEventListener('input', marca, true);
+    previo.nodo.addEventListener('change', marca, true);
+    box.replaceChildren(previo.nodo);
+  } else box.replaceChildren(el('p', { class: 'vacio' }, 'Cargando…'));
+  const fresco = el('div');
+  try {
+    await vistas[S.tab](fresco);
+    if (turno !== S.turno || !S.sesion) return;
+    if (vivo && tocado) return; // no pisar lo que la persona ya está escribiendo
+    if (guardable) cacheVistas.set(clave, { nodo: fresco, t: Date.now() });
+    box.replaceChildren(fresco);
+  } catch (e) {
+    if (S.sesion && turno === S.turno && !vivo) box.replaceChildren(el('p', { class: 'vacio' }, e.message));
+  }
 }
 
 /* ---------- Salidas ---------- */
@@ -531,29 +683,31 @@ async function vSalidas(box) {
 }
 
 /* ---------- Inventario ---------- */
-function estadoDe(f) {
+function estadoDe(f, alc) {
   if (f.stock < 0) return ['Revisar', 'rev'];
   if (f.minimo > 0 && f.stock < f.minimo) return ['Bajo', 'bajo'];
+  if (alc != null && alc <= 3) return ['Se acaba', 'ama'];
   return ['OK', 'ok'];
 }
 
 async function vInventario(box) {
   const suc = S.invSuc || sucTrabajo();
   S.invSuc = suc;
-  await Promise.all([cargarCat(), cargarInv(suc)]);
+  const [, , cons] = await Promise.all([cargarCat(), cargarInv(suc), cargarConsumo(suc).catch(() => null)]);
   const escribe = puedeEscribir(suc);
   const q = el('input', { type: 'search', placeholder: 'Buscar producto…' });
   const soloBajos = el('input', { type: 'checkbox' });
   const tbody = el('tbody');
-  const tabla = el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Producto'), el('th', { class: 'n' }, 'Hay'), el('th', { class: 'n' }, 'Mínimo'), el('th', {}, 'Estado'), escribe ? el('th', {}) : null)), tbody);
+  const tabla = el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Producto'), el('th', { class: 'n' }, 'Hay'), el('th', { class: 'n' }, 'Alcanza'), el('th', { class: 'n' }, 'Mínimo'), el('th', {}, 'Estado'), escribe ? el('th', {}) : null)), tbody);
 
   const filas = () => S.cat.filter(p => p.activo).map(p => Object.assign({ p }, S.inv[suc][p.sku] || { stock: 0, minimo: 0 }));
 
   function pintar() {
     const t = norm(q.value).split(/\s+/).filter(Boolean);
-    const vis = filas().filter(f => t.every(x => f.p._h.includes(x)) && (!soloBajos.checked || estadoDe(f)[1] !== 'ok'));
+    const vis = filas().filter(f => t.every(x => f.p._h.includes(x)) && (!soloBajos.checked || estadoDe(f, alcanceDe(f, cons))[1] !== 'ok'));
     tbody.replaceChildren(...vis.map(f => {
-      const [txt, cls] = estadoDe(f);
+      const alc = alcanceDe(f, cons);
+      const [txt, cls] = estadoDe(f, alc);
       const minInp = escribe ? el('input', {
         class: 'min', inputmode: 'decimal', value: f.minimo || '', placeholder: '0',
         onchange: async ev => {
@@ -568,11 +722,12 @@ async function vInventario(box) {
       return el('tr', {},
         el('td', {}, el('b', {}, f.p.nombre), el('br'), el('small', { class: 'hint' }, f.p.sku)),
         el('td', { class: 'n' }, fmt(f.stock) + ' ' + f.p.unidad),
+        el('td', { class: 'n' }, txtAlcance(alc)),
         el('td', { class: 'n' }, minInp || (f.minimo ? fmt(f.minimo) : '—')),
         el('td', {}, el('span', { class: 'tag ' + cls }, txt)),
         escribe ? el('td', {}, el('button', { class: 'btn chico gris', onclick: () => modalAjuste(f.p, suc, f.stock, pintar) }, 'Ajustar')) : null);
     }));
-    if (!vis.length) tbody.append(el('tr', {}, el('td', { colspan: 5, class: 'vacio' }, 'Sin resultados')));
+    if (!vis.length) tbody.append(el('tr', {}, el('td', { colspan: 6, class: 'vacio' }, 'Sin resultados')));
   }
   q.addEventListener('input', pintar);
   soloBajos.addEventListener('change', pintar);
@@ -585,7 +740,9 @@ async function vInventario(box) {
     el('div', { class: 'card' },
       el('div', { class: 'fila' }, q,
         el('label', { class: 'check auto', style: 'margin:0' }, soloBajos, el('span', {}, 'Solo bajos o por revisar')),
-        suc !== 'Otay' ? el('button', { class: 'btn am auto', onclick: () => requisicion(suc, filas()) }, 'Imprimir faltantes') : null),
+        suc !== 'Otay' ? el('button', { class: 'btn am auto', onclick: () => requisicion(suc, filas()) }, 'Imprimir faltantes') : null,
+        escribe && cons && cons.dias >= 3 ? el('button', { class: 'btn gris auto', onclick: () => modalSugeridos(suc, filas, cons, pintar) }, 'Mínimos sugeridos') : null),
+      cons && cons.dias < 3 ? el('p', { class: 'hint' }, 'Cuando haya al menos 3 días de salidas registradas, aquí aparecerá para cuántos días alcanza cada producto.') : null,
       !escribe ? el('p', { class: 'hint' }, 'Solo lectura: es el inventario de otra sucursal.') : null,
       el('div', { class: 'tablaw' }, tabla)));
 }
@@ -605,6 +762,42 @@ function requisicion(suc, filas) {
     el('div', { class: 'acc' }, el('button', { class: 'btn gris', onclick: () => velo.remove() }, 'Cerrar'),
       el('button', { class: 'btn am', onclick: () => imprimir('Faltantes de ' + suc, 'Fecha: ' + hoy(), tabla) }, 'Imprimir'))));
   document.body.append(velo);
+}
+
+function modalSugeridos(suc, filas, cons, repintar) {
+  let dias = 3;
+  const lista = el('div');
+  const marcas = new Map();
+  const base = filas().filter(f => cons.productos[f.p.sku]).sort((a, b) => a.p.nombre.localeCompare(b.p.nombre));
+  const sug = (p, x) => { const v = x.diario * dias; return p.unidad === 'pza' ? Math.ceil(v) : Math.ceil(v * 10) / 10; };
+  const sel = el('select', { onchange: () => { dias = Number(sel.value); pintar(); } }, [2, 3, 5, 7].map(d => el('option', { value: d }, d + ' días')));
+  sel.value = '3';
+  function pintar() {
+    marcas.clear();
+    lista.replaceChildren(...base.map(f => {
+      const nuevo = sug(f.p, cons.productos[f.p.sku]);
+      const chk = el('input', { type: 'checkbox' });
+      chk.checked = nuevo !== f.minimo;
+      marcas.set(f.p.sku, { chk, nuevo });
+      return el('label', { class: 'check' }, chk, el('span', {}, f.p.nombre + ': ' + (f.minimo ? fmt(f.minimo) : 'sin mínimo') + ' → ' + fmt(nuevo) + ' ' + f.p.unidad));
+    }));
+    if (!base.length) lista.append(el('p', { class: 'vacio' }, 'Todavía no hay salidas registradas en esta sucursal.'));
+  }
+  pintar();
+  modal('Mínimos sugeridos · ' + suc, el('div', {},
+    el('p', { class: 'hint' }, 'Según lo que se ha gastado en los últimos ' + cons.dias + ' días. El mínimo sugerido es lo que se gasta en:'), sel,
+    cons.dias < 14 ? el('p', { class: 'hint', style: 'color:var(--ro)' }, 'Todavía hay pocos días de datos; tómalo como referencia.') : null,
+    el('div', { style: 'max-height:50vh;overflow:auto;margin-top:8px' }, lista)),
+  [{ texto: 'Cancelar', clase: 'gris', cerrar: true }, {
+    texto: 'Aplicar los marcados', clase: 'am', fn: async () => {
+      const items = [...marcas].filter(([, m]) => m.chk.checked).map(([sku, m]) => ({ sku, minimo: m.nuevo }));
+      if (!items.length) throw new Error('No hay ninguno marcado');
+      await api('setMinimos', { sucursal: suc, items });
+      items.forEach(i => { (S.inv[suc][i.sku] = S.inv[suc][i.sku] || { sku: i.sku, stock: 0 }).minimo = i.minimo; });
+      repintar();
+      toast('Mínimos guardados');
+    }
+  }]);
 }
 
 function modalAjuste(p, suc, actual, repintar) {
@@ -642,7 +835,8 @@ async function vEntradas(box) {
   const suc = sucTrabajo();
   await Promise.all([cargarCat(), cargarInv(suc)]);
   const picker = crearPicker({ getSuc: () => suc, presentacion: true });
-  const nota = el('input', { placeholder: 'Remisión o proveedor (opcional)', maxlength: 120 });
+  const prov = el('input', { placeholder: 'Proveedor', maxlength: 60 });
+  const folio = el('input', { placeholder: 'Folio de la nota o factura', maxlength: 40 });
   const btn = el('button', { class: 'btn am grande' }, 'Registrar entrada');
   btn.onclick = async () => {
     let items;
@@ -650,15 +844,17 @@ async function vEntradas(box) {
     const pin = await pedirPin();
     if (!pin) return;
     await correr(btn, async () => {
-      const r = await api('entrada', { sucursal: suc, items, nota: nota.value, pin });
+      const nota = [prov.value.trim() && 'Proveedor: ' + prov.value.trim(), folio.value.trim() && 'Folio: ' + folio.value.trim()].filter(Boolean).join(' · ');
+      const r = await api('entrada', { sucursal: suc, items, nota, pin });
       aplicarStocks(r.stocks);
       picker.limpiar();
-      nota.value = '';
+      prov.value = folio.value = '';
       toast('Entrada registrada');
     });
   };
-  box.replaceChildren(el('h2', {}, 'Entrada de mercancía · ' + suc),
-    el('div', { class: 'card' }, picker.el, el('label', {}, 'Remisión / nota'), nota, btn));
+  box.replaceChildren(el('h2', {}, 'Llegó mercancía · ' + suc),
+    el('div', { class: 'card' }, picker.el, el('label', {}, 'Proveedor'), prov, el('label', {}, 'Folio de la nota'), folio,
+      el('p', { class: 'hint' }, 'La foto de la nota se sigue mandando al grupo; aquí solo queda el folio para cruzarlo.'), btn));
 }
 
 /* ---------- Requisición ---------- */
@@ -997,7 +1193,7 @@ async function vMovimientos(box) {
   const suc = el('select', { value: sucTrabajo() }, SUCURSALES.map(s => el('option', { value: s }, s)));
   const desde = el('input', { type: 'date', value: hoy() });
   const hasta = el('input', { type: 'date', value: hoy() });
-  const tipo = el('select', {}, el('option', { value: '' }, 'Todos'), ['SALIDA', 'MERMA', 'ENTRADA', 'ENVIO', 'AJUSTE'].map(t => el('option', { value: t }, t === 'ENVIO' ? 'Requisiciones' : TIPOS[t] + 's')));
+  const tipo = el('select', {}, el('option', { value: '' }, 'Todos'), ['SALIDA', 'MERMA', 'ENTRADA', 'ENVIO', 'AJUSTE', 'CONTEO'].map(t => el('option', { value: t }, t === 'ENVIO' ? 'Requisiciones' : TIPOS[t] + 's')));
   const salida = el('div');
   let ultima = null;
   const buscar = el('button', { class: 'btn am auto' }, 'Ver');
@@ -1014,6 +1210,113 @@ async function vMovimientos(box) {
   box.replaceChildren(el('h2', {}, 'Movimientos'), el('div', { class: 'card' },
     el('div', { class: 'fila' }, el('div', {}, el('label', {}, 'Sucursal'), suc), el('div', {}, el('label', {}, 'Desde'), desde), el('div', {}, el('label', {}, 'Hasta'), hasta), el('div', {}, el('label', {}, 'Tipo'), tipo), buscar, imp), salida));
   buscar.click();
+}
+
+/* ---------- Configuración inicial ---------- */
+async function vConfig(box) {
+  await cargarCat();
+  let suc = sucTrabajo();
+  const cambios = new Map();
+  const filas = new Map();
+  const unidades = [...new Set(['kg', 'g', 'L', 'ml', 'pza', ...S.cat.map(p => p.unidad).filter(Boolean)])];
+  const sinAcentos = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const resumen = el('p', { class: 'hint' });
+  const progreso = el('progress', { max: 1, value: 0, style: 'width:100%;height:14px' });
+  const lista = el('div');
+  const buscar = el('input', { class: 'buscar', placeholder: 'Buscar producto...' });
+  const prov = el('select', {});
+  const pend = el('input', { type: 'checkbox' });
+  const guardar = el('button', { class: 'btn am', disabled: true }, 'Guardar');
+  const contador = el('span', { class: 'hint' });
+  const selSuc = rol() === 'admin' ? el('select', { onchange: () => { suc = selSuc.value; correr(null, cargar); } }, SUCURSALES.map(x => el('option', { value: x }, x))) : null;
+  if (selSuc) selSuc.value = suc;
+  let datos = null;
+
+  function filtrar() {
+    const q = sinAcentos(buscar.value);
+    filas.forEach(({ nodo, p }) => {
+      const ver = (!q || sinAcentos(p.nombre + ' ' + p.categoria).includes(q)) && (!prov.value || p.categoria === prov.value) && (!pend.checked || !p.estado || cambios.has(p.sku));
+      nodo.style.display = ver ? '' : 'none';
+    });
+  }
+  function barra() {
+    guardar.disabled = cambios.size === 0;
+    contador.textContent = cambios.size ? cambios.size + (cambios.size === 1 ? ' cambio sin guardar' : ' cambios sin guardar') : 'Nada por guardar';
+  }
+  function fila(p) {
+    const e0 = { unidad: p.unidad, hay: p.estado === 'SI' ? String(p.stock) : '', minimo: p.minimo > 0 ? String(p.minimo) : '', no: p.estado === 'NA', pres: p.presentacion || '', factor: p.factor > 1 ? String(p.factor) : '' };
+    const st = Object.assign({}, e0);
+    const nodo = el('div', { class: 'card cfgfila' + (p.estado === 'SI' ? ' hecho' : '') + (p.estado === 'NA' ? ' na' : '') });
+    const marca = () => {
+      if (Object.keys(e0).every(k => st[k] === e0[k])) cambios.delete(p.sku); else cambios.set(p.sku, { st, e0 });
+      nodo.classList.toggle('na', st.no);
+      hay.disabled = min.disabled = st.no;
+      barra();
+    };
+    const uni = el('select', { disabled: p.unidadBloqueada, title: p.unidadBloqueada ? 'Ya tiene existencias; la unidad ya no se puede cambiar' : '', onchange: () => { st.unidad = uni.value; marca(); } }, unidades.map(u => el('option', { value: u }, u)));
+    uni.value = p.unidad;
+    const hay = el('input', { type: 'number', inputmode: 'decimal', step: 'any', min: 0, placeholder: 'Sin contar', oninput: () => { st.hay = hay.value; marca(); } });
+    hay.value = e0.hay;
+    const min = el('input', { type: 'number', inputmode: 'decimal', step: 'any', min: 0, placeholder: 'Sin mínimo', oninput: () => { st.minimo = min.value; marca(); } });
+    min.value = e0.minimo;
+    hay.disabled = min.disabled = st.no;
+    const no = el('input', { type: 'checkbox', onchange: () => { st.no = no.checked; marca(); } });
+    no.checked = st.no;
+    const pres = el('input', { placeholder: 'Ej. Saco 25 kg', oninput: () => { st.pres = pres.value; marca(); } });
+    pres.value = e0.pres;
+    const fac = el('input', { type: 'number', inputmode: 'decimal', step: 'any', min: 0, placeholder: 'Ej. 25', oninput: () => { st.factor = fac.value; marca(); } });
+    fac.value = e0.factor;
+    const extra = el('div', { class: 'c-ext', style: 'display:none' },
+      el('label', { style: 'display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400' }, no, 'No se maneja en esta sucursal'),
+      el('div', { class: 'cfg' }, el('div', {}, el('label', {}, 'Presentación (saco, caja, galón…)'), pres), el('div', {}, el('label', {}, 'Contenido en ' + p.unidad), fac)));
+    nodo.append(
+      el('div', { class: 'c-nom' }, el('b', {}, p.nombre), el('br'), el('small', { class: 'hint' }, p.categoria)),
+      el('div', { class: 'c-est' }, p.estado === 'SI' ? el('span', { class: 'tag ok' }, 'Contado') : p.estado === 'NA' ? el('span', { class: 'tag' }, 'No se maneja') : el('span', { class: 'tag rev' }, 'Pendiente')),
+      el('div', { class: 'c-hay' }, el('label', {}, 'Hay hoy'), el('div', { class: 'f2' }, hay, uni)),
+      el('div', { class: 'c-min' }, el('label', {}, 'Mínimo'), min),
+      el('div', { class: 'c-mas' }, el('button', { type: 'button', class: 'btn chico gris', title: 'Más opciones', onclick: () => { extra.style.display = extra.style.display === 'none' ? '' : 'none'; } }, '⋯')),
+      extra);
+    filas.set(p.sku, { nodo, p });
+    return nodo;
+  }
+  async function cargar() {
+    datos = await api('configInicial', { sucursal: suc });
+    cambios.clear(); filas.clear();
+    const r = datos.resumen;
+    const hechos = r.contados + r.noManeja;
+    progreso.value = r.total ? hechos / r.total : 0;
+    resumen.textContent = datos.sucursal + ': ' + hechos + ' de ' + r.total + ' productos listos (' + r.contados + ' contados, ' + r.noManeja + ' que no se manejan). Unidades confirmadas: ' + r.unidadesOk + ' de ' + r.total + '.';
+    const orden = datos.productos.slice().sort((a, b) => a.categoria.localeCompare(b.categoria) || a.nombre.localeCompare(b.nombre));
+    const actual = prov.value;
+    prov.replaceChildren(el('option', { value: '' }, 'Todos los proveedores'), ...[...new Set(orden.map(p => p.categoria))].map(c => el('option', { value: c }, c || 'Sin proveedor')));
+    prov.value = actual;
+    lista.replaceChildren(...orden.map(fila));
+    filtrar(); barra();
+  }
+  buscar.oninput = filtrar; prov.onchange = filtrar; pend.onchange = filtrar;
+  guardar.onclick = async () => {
+    const items = [...cambios.entries()].map(([sku, { st, e0 }]) => {
+      const it = { sku, unidad: st.unidad, hay: st.no ? '' : st.hay, minimo: st.no ? '' : st.minimo, noManeja: st.no };
+      if (st.pres !== e0.pres || st.factor !== e0.factor) { it.presentacion = st.pres; it.factor = st.factor; }
+      return it;
+    });
+    const pin = await pedirPin();
+    if (!pin) return;
+    await correr(guardar, async () => {
+      for (let i = 0; i < items.length; i += 40) await api('guardarConfig', { sucursal: suc, items: items.slice(i, i + 40), pin });
+      toast('Guardado: ' + items.length + (items.length === 1 ? ' producto' : ' productos'));
+      await cargar();
+    });
+  };
+  box.replaceChildren(el('h2', {}, 'Contar'),
+    el('div', { class: 'card' },
+      selSuc ? el('div', {}, el('label', {}, 'Sucursal'), selSuc) : null,
+      resumen, progreso),
+    el('div', { class: 'card' }, buscar, el('div', { style: 'height:8px' }), prov,
+      el('label', { class: 'cfgchk', style: 'display:flex;gap:8px;align-items:center;margin:8px 0 0;font-weight:400' }, pend, 'Solo los pendientes')),
+    lista,
+    el('div', { class: 'cfgbarra' }, guardar, contador));
+  await cargar();
 }
 
 /* ---------- Reportes ---------- */
