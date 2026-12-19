@@ -32,8 +32,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .barra select{width:auto;min-height:38px;padding:4px 8px;flex:none;background:#3a3a3d;color:#fff;border-color:#555}
 .barra .suc{display:flex;align-items:center;gap:6px;flex:none;font-size:13px;color:#c9c9cc}
 .barra .btn{min-height:38px;padding:6px 10px;background:#3a3a3d;font-size:14px;flex:none}
-.barra .i{display:none}
-@media(max-width:520px){.barra .l{display:none}.barra .i{display:inline}}
+.barra .l{display:inline}
+@media(max-width:520px){.barra .l{display:none}}
 .tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--bd);padding:0 8px;position:sticky;top:0;z-index:5}
 .tabs button{border:0;background:none;padding:14px 14px;font-weight:700;color:var(--gr);cursor:pointer;border-bottom:4px solid transparent;white-space:nowrap}
 .tabs button.on{color:var(--ng);border-bottom-color:var(--am)}
@@ -500,7 +500,6 @@ function armarMarco() {
     s.value = sucTrabajo();
     barra.append(el('label', { class: 'suc' }, el('span', { class: 'l' }, 'Sucursal'), s));
   }
-  if (!tablet) barra.append(el('button', { class: 'btn', title: 'Cambiar mi contraseña', onclick: cambiarMiClave }, el('span', { class: 'l' }, 'Contraseña'), el('span', { class: 'i' }, '🔑')));
   barra.append(el('button', { class: 'btn', onclick: cerrarSesion }, tablet ? 'Cerrar tablet' : 'Salir'));
   const tabs = tabsDisponibles();
   const nav = el('nav', { class: 'tabs', id: 'tabs' });
@@ -741,7 +740,7 @@ async function vInventario(box) {
     el('div', { class: 'suc' }, botones),
     el('div', { class: 'card' },
       el('div', { class: 'fila' }, q,
-        el('label', { class: 'check auto', style: 'margin:0' }, soloBajos, el('span', {}, 'Solo bajos o por revisar')),
+        el('label', { class: 'check auto', style: 'margin:0' }, soloBajos, el('span', {}, 'Solo lo que hay que atender')),
         suc !== 'Otay' ? el('button', { class: 'btn am auto', onclick: () => requisicion(suc, filas()) }, 'Imprimir faltantes') : null,
         escribe && cons && cons.dias >= 3 ? el('button', { class: 'btn gris auto', onclick: () => modalSugeridos(suc, filas, cons, pintar) }, 'Mínimos sugeridos') : null),
       cons && cons.dias < 3 ? el('p', { class: 'hint' }, 'Cuando haya al menos 3 días de salidas registradas, aquí aparecerá para cuántos días alcanza cada producto.') : null,
@@ -1425,18 +1424,6 @@ function formUsuario(u, despues) {
           await despues();
           datosAcceso('Usuario creado', r.usuario, [['Contraseña', f.clave.value], ['PIN de tablet', r.pin]]);
         }
-      }
-    }]);
-}
-
-function cambiarMiClave() {
-  const actual = el('input', { type: 'password', autocomplete: 'current-password' });
-  const nueva = el('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Mínimo 6 caracteres' });
-  modal('Cambiar mi contraseña', el('div', {}, el('label', {}, 'Contraseña actual'), actual, el('label', {}, 'Contraseña nueva'), nueva),
-    [{ texto: 'Cancelar', clase: 'gris', cerrar: true }, {
-      texto: 'Guardar', clase: 'am', fn: async () => {
-        await api('cambiarClave', { actual: actual.value, nueva: nueva.value });
-        toast('Contraseña cambiada');
       }
     }]);
 }
