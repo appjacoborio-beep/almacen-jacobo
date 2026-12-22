@@ -96,6 +96,7 @@ td.n,th.n{text-align:right}
 .tag.bajo{background:var(--nf);color:var(--nj)}
 .tag.rev{background:var(--rf);color:var(--ro)}
 .tag.ok{background:var(--vf);color:var(--vd)}
+.aviso-ver{background:#fde2e0;color:#9b1c1c;font-size:14px;font-weight:600;padding:10px 14px;line-height:1.35}
 .catfila td{background:var(--am2);font-weight:800;color:var(--ng);padding:8px 10px}
 .cero{color:var(--ro);font-weight:700}
 .pococ{color:var(--nj);font-weight:700}
@@ -138,6 +139,8 @@ details.card>summary{cursor:pointer;font-size:16px}
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbxndytbXA3p4z_id7yFYv0tE7iAan33C6Bv5ZpnqgqZxxe23jSDqTdMH0dA_3EjquO_2A/exec';
+// Mismo número que VERSION en Code.gs.
+const VERSION = '2026-12-22.1';
 const SUCURSALES = ['Otay', 'Río', 'Monarca'];
 const ROLES = { admin: 'Administrador', almacenista: 'Almacén', gerente: 'Encargado', produccion: 'Producción' };
 const ESTADOS = { PEDIDA: ['Pedida', 'bajo'], EN_TRANSITO: ['En camino', 'bajo'], RECIBIDA: ['Recibida', 'ok'], CON_DIFERENCIAS: ['Con diferencias', 'rev'], SIN_ENVIO: ['Sin envío', ''], CANCELADA: ['Cancelada', ''] };
@@ -249,6 +252,7 @@ async function api(action, data) {
     if (j.code === 'AUTH' && action !== 'login') cerrarSesion();
     throw new Error(j.error || 'Error');
   }
+  if (action === 'login' || action === 'yo') S.vServidor = j.version || '';
   if (!LECTURAS.has(action)) { cacheVistas.clear(); S.consumo = {}; }
   return j;
 }
@@ -509,7 +513,18 @@ function armarMarco() {
   const tabs = tabsDisponibles();
   const nav = el('nav', { class: 'tabs', id: 'tabs' });
   if (!usaInicio() && tabs.length > 1) tabs.forEach(t => nav.append(el('button', { 'data-tab': t, onclick: () => { S.tab = t; mostrarTab(true); } }, t, t === 'Requisición' ? el('span', { class: 'pill', style: 'display:none' }) : null)));
-  $('#app').replaceChildren(barra, usaInicio() || tabs.length > 1 ? nav : '', el('div', { class: 'ayuda', id: 'ayuda' }), el('main', { id: 'vista' }));
+  $('#app').replaceChildren(barra, usaInicio() || tabs.length > 1 ? nav : '', el('div', { class: 'aviso-ver', id: 'avisoVer', style: 'display:none' }), el('div', { class: 'ayuda', id: 'ayuda' }), el('main', { id: 'vista' }), el('p', { class: 'hint', style: 'text-align:center;margin:18px 0' }, 'Versión ' + VERSION));
+  avisoVersion();
+}
+
+// Solo para administradores: avisa cuando la página y el servidor no son de la misma versión.
+function avisoVersion() {
+  const a = $('#avisoVer');
+  if (!a || rol() !== 'admin' || S.sesion.tablet || S.vServidor === VERSION) return;
+  a.textContent = S.vServidor
+    ? 'La página es de la versión ' + VERSION + ' y el servidor de la ' + S.vServidor + '. Hay que publicar la versión nueva en Apps Script.'
+    : 'El servidor tiene una versión anterior a la página (' + VERSION + '). Si aparece "Acción no válida", falta publicar la versión nueva en Apps Script: Implementar → Administrar implementaciones → Nueva versión.';
+  a.style.display = '';
 }
 
 async function refrescarPendientes() {
@@ -590,9 +605,9 @@ async function vInicio(box) {
   const mas = def.mas.filter(t => permitidas.includes(t));
   box.replaceChildren(...[
     el('h2', {}, 'Hola, ' + user().nombre.split(' ')[0]),
-    verComo, estado,
+    estado,
     el('div', { class: 'inicio' }, def.principales.filter(t => permitidas.includes(t)).map(boton)),
-    mas.length ? el('details', { class: 'mas' }, el('summary', {}, 'Más opciones'), el('div', { class: 'inicio' }, mas.map(boton))) : null].filter(Boolean));
+    mas.length ? el('details', { class: 'mas' }, el('summary', {}, 'Más opciones'), el('div', { class: 'inicio' }, mas.map(boton)), verComo ? el('div', { style: 'margin-top:12px' }, verComo) : null) : null].filter(Boolean));
 }
 
 function marcarNav() {
@@ -1105,6 +1120,9 @@ async function vRequisicion(box) {
     el('div', { class: 'card' }, el('h3', {}, '¿De qué sucursal eres?'), chips),
     formulario,
     el('h3', {}, 'Historial'), barraSurtido, lista);
+  // El encargado no tiene que elegir su sucursal: se toma sola (el administrador conserva la que trae arriba).
+  const propia = rol() === 'gerente' || (rol() === 'admin' && sucTrabajo() !== 'Otay') ? chips.querySelector('[data-suc="' + sucTrabajo() + '"]') : null;
+  if (propia && !propia.disabled) propia.click();
   await cargarLista();
 }
 
@@ -1310,9 +1328,9 @@ async function vConfig(box) {
     };
     const uni = el('select', { disabled: p.unidadBloqueada, title: p.unidadBloqueada ? 'Ya tiene existencias; para cambiar la unidad se usa el Catálogo' : '', onchange: () => { st.unidad = uni.value; marca(); } }, unidades.map(u => el('option', { value: u }, u)));
     uni.value = p.unidad;
-    const hay = el('input', { type: 'number', inputmode: 'decimal', step: 'any', min: 0, placeholder: 'Sin contar', oninput: () => { st.hay = hay.value; marca(); } });
+    const hay = el('input', { type: 'number', inputmode: 'decimal', step: 'any', min: 0, placeholder: '—', oninput: () => { st.hay = hay.value; marca(); } });
     hay.value = e0.hay;
-    const min = el('input', { type: 'number', inputmode: 'decimal', step: 'any', min: 0, placeholder: 'Sin mínimo', oninput: () => { st.minimo = min.value; marca(); } });
+    const min = el('input', { type: 'number', inputmode: 'decimal', step: 'any', min: 0, placeholder: '—', oninput: () => { st.minimo = min.value; marca(); } });
     min.value = e0.minimo;
     hay.disabled = min.disabled = st.no;
     const no = el('input', { type: 'checkbox', onchange: () => { st.no = no.checked; marca(); } });
