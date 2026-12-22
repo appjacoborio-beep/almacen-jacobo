@@ -50,6 +50,23 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .gran small{color:var(--gr);font-size:13px;line-height:1.25}
 .gran .pill{position:absolute;top:10px;right:10px;margin:0}
 .estado{border-left:6px solid var(--am)}
+.estado.alto{border-left-color:var(--ro)}
+.avance{height:6px;border-radius:99px;background:var(--bd);overflow:hidden;margin-top:auto}
+.avance i{display:block;height:100%;background:var(--am);border-radius:99px;transition:width .25s}
+.avance.fin i{background:var(--vd)}
+.guia{max-width:460px;margin:0 auto}
+.guia .tope{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--gr);margin-bottom:8px}
+.guia .prod{text-align:center;padding:24px 18px}
+.guia .prod h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+.paso{display:grid;grid-template-columns:60px 1fr 60px;gap:8px}
+.paso button{font-size:28px;font-weight:600;border:1.5px solid var(--bd);border-radius:12px;background:#fff;cursor:pointer;min-height:60px}
+.paso button:active{background:var(--am2)}
+.paso input{text-align:center;font-size:28px;font-weight:700;min-height:60px;min-width:0}
+.guia .prod label{text-align:left;margin-top:18px}
+.guia .total{font-size:17px;font-weight:700;min-height:24px;margin:14px 0 0}
+.guia .otras{display:flex;gap:8px;margin-top:10px}
+.guia .otras button{flex:1;padding:7px 8px}
+.liga{background:none;border:0;color:var(--gr);text-decoration:underline;cursor:pointer;font-size:14px;min-height:44px}
 .mas summary{cursor:pointer;font-weight:700;padding:10px 2px}
 .pill{background:var(--ro);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:5px}
 main{max-width:980px;margin:0 auto;padding:16px}
@@ -140,7 +157,7 @@ details.card>summary{cursor:pointer;font-size:16px}
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbxndytbXA3p4z_id7yFYv0tE7iAan33C6Bv5ZpnqgqZxxe23jSDqTdMH0dA_3EjquO_2A/exec';
 // Mismo número que VERSION en Code.gs.
-const VERSION = '2026-12-22.1';
+const VERSION = '2026-12-22.3';
 const SUCURSALES = ['Otay', 'Río', 'Monarca'];
 const ROLES = { admin: 'Administrador', almacenista: 'Almacén', gerente: 'Encargado', produccion: 'Producción' };
 const ESTADOS = { PEDIDA: ['Pedida', 'bajo'], EN_TRANSITO: ['En camino', 'bajo'], RECIBIDA: ['Recibida', 'ok'], CON_DIFERENCIAS: ['Con diferencias', 'rev'], SIN_ENVIO: ['Sin envío', ''], CANCELADA: ['Cancelada', ''] };
@@ -155,7 +172,8 @@ const AYUDA = {
   'Catálogo': 'Alta y edición de productos.',
   Proveedores: 'Empresas y personas de contacto, con WhatsApp.',
   Movimientos: 'Historial de entradas, salidas, envíos y ajustes.',
-  Configuración: 'Contar lo que hay, confirmar la unidad y poner el mínimo de cada producto. Se puede hacer por partes.',
+  Conteo: 'Se elige una sección y se cuenta un producto a la vez.',
+  Configuración: 'Lista completa para corregir cantidades, unidades y mínimos de varios productos a la vez.',
   Reportes: 'Qué entra, qué sale, la merma y lo que casi no se usa.',
   Usuarios: 'Personas con acceso, contraseñas y PIN.'
 };
@@ -166,9 +184,10 @@ const TUTO = {
   Inventario: 'Muestra cuánto hay de cada producto en la sucursal. Desde aquí se ajusta por merma, daño o conteo real (siempre con un motivo), se cambia el mínimo de cada producto y se imprime la lista de faltantes: lo que está por debajo del mínimo.',
   'Requisición': 'Cada mañana el encargado arma la lista de lo que necesita. Primero elige su sucursal; entonces aparece "Esto te hace falta" (lo que está por debajo de su mínimo) y pide la cantidad que quiera. Al agregar un producto se ve cuánto tiene ya en su almacén, para no pedir de más. Al cargarla, almacén confirma cuánto manda de cada producto y eso sale de su inventario. Cuando llega, el gerente revisa: si todo está bien pica "Recibido"; si falta algo, "Producto faltante" y pone la cantidad real. Hasta entonces no se suma al inventario de la sucursal.',
   'Catálogo': 'Aquí se dan de alta y se editan los productos: nombre, alias para encontrarlos más fácil, categoría, unidad y presentación. El SKU se genera solo.',
-  Proveedores: 'Aquí se registran las empresas y, dentro de cada una, las personas con las que se tiene contacto (vendedores, repartidores...). Cada persona tiene un botón de WhatsApp que abre el chat con un mensaje general listo para enviar.',
+  Proveedores: 'Aquí se registran las empresas y, dentro de cada una, las personas con las que se tiene contacto (vendedores, repartidores...). Cada persona tiene un botón de WhatsApp que abre el chat con un mensaje general listo para enviar. En "Productos que surte" se marca lo que vende cada empresa; así "Pedir faltantes" le manda solo lo suyo.',
   Movimientos: 'Historial de todo lo que ha pasado: entradas, salidas, envíos y ajustes, con fecha y quién lo hizo. Se puede filtrar por fechas e imprimir.',
-  Configuración: 'Para arrancar: por cada producto se confirma la unidad (kg, L, pza), se escribe cuánto hay hoy y cuál es el mínimo. Lo que no se maneja en la sucursal se marca como tal. Se puede hacer por partes y se guarda con el PIN. Conviene que almacén Otay confirme primero las unidades.',
+  Conteo: 'El inventario se hace por secciones y un producto a la vez. Si viene en empaque, se anota cuántos hay cerrados y cuánto hay suelto, y la app hace la cuenta. Se puede parar y seguir después; al terminar se revisa y se guarda con el PIN.',
+  Configuración: 'Lista completa de productos para corregir varios a la vez: unidad (kg, L, pza), cuánto hay y mínimo. Aquí también se marca lo que no se maneja en la sucursal.',
   Reportes: 'Resumen para administración, por sucursal y por fechas: qué entró, qué salió, cuánta merma hubo, qué es lo que más se usa, qué tiene existencia pero no ha tenido salidas, y qué se pierde entre el envío y la recepción.',
   Usuarios: 'Aquí se crean las personas que usan el sistema, se les asigna contraseña y PIN, se restablecen y se desactivan. Solo pueden hacerlo quienes tienen autorización.'
 };
@@ -239,7 +258,7 @@ function imprimir(titulo, sub, tabla) {
 
 /* ---------- API ---------- */
 // Lo que ya se vio se muestra al instante y se actualiza por detrás. Cualquier escritura borra ese caché.
-const LECTURAS = new Set(['login', 'yo', 'catalogo', 'inventario', 'listarRequisiciones', 'masPedidos', 'reporte', 'consumo', 'configInicial', 'listarProveedores', 'movimientos', 'listarUsuarios']);
+const LECTURAS = new Set(['login', 'yo', 'catalogo', 'inventario', 'listarRequisiciones', 'masPedidos', 'reporte', 'consumo', 'captura', 'configInicial', 'listarProveedores', 'movimientos', 'listarUsuarios']);
 const cacheVistas = new Map();
 async function api(action, data) {
   let r;
@@ -318,6 +337,32 @@ function aplicarStocks(stocks) {
 
 const prod = sku => S.cat.find(p => p.sku === sku);
 
+// Hay que pedirlo: ni lo que hay ni lo que ya se pidió alcanza el mínimo.
+const porPedir = f => f.minimo > 0 && f.stock + (f.porLlegar || 0) < f.minimo;
+
+// Sucursales que llevan DIAS_SIN_CAPTURA días o más sin anotar salidas.
+const DIAS_SIN_CAPTURA = 3;
+async function avisosCaptura(suc) {
+  const r = await api('captura');
+  return r.sucursales.filter(x => !suc || x.sucursal === suc).map(x => {
+    const dia = x.ultima || x.desde;
+    if (!dia) return null;
+    const n = Math.round((new Date(hoy() + 'T12:00:00') - new Date(dia + 'T12:00:00')) / 864e5);
+    if (n < DIAS_SIN_CAPTURA) return null;
+    return x.sucursal + (x.ultima ? ' lleva ' + n + ' días sin anotar salidas.' : ' no ha anotado ninguna salida en ' + n + ' días.');
+  }).filter(Boolean);
+}
+
+// Si algo quedaría en negativo, pregunta antes de seguir. lista = [{ nombre, unidad, hay, sale }]
+function confirmarNegativo(lista) {
+  const malos = lista.filter(x => x.sale > x.hay);
+  if (!malos.length) return Promise.resolve(true);
+  return new Promise(resolve => modal('No alcanza lo registrado', el('div', {},
+    el('p', { class: 'hint' }, 'Según el sistema no hay tanto. Conviene revisar la cantidad o contar el producto.'),
+    malos.map(x => el('div', { class: 'dato' }, el('b', {}, x.nombre), el('br'), 'Hay ' + fmt(x.hay) + ' ' + x.unidad + ' · sale ' + fmt(x.sale)))),
+  [{ texto: 'Corregir', clase: 'am', fn: async () => resolve(false) }, { texto: 'Registrar así', clase: 'gris', fn: async () => resolve(true) }]));
+}
+
 /* ---------- Selector de productos (búsqueda + lista) ---------- */
 function crearPicker(o) {
   let lineas = [];
@@ -373,13 +418,15 @@ function crearPicker(o) {
       const n = parseNum(l.cant);
       const base = l.modo === 'presentacion' ? n * l.p.factor : n;
       const hay = stockDe(l.p.sku);
-      const min = o.pedido ? (((S.inv[o.getSuc()] || {})[l.p.sku] || {}).minimo || 0) : 0;
-      let t = (o.pedido ? 'Tienes ' : 'Hay ') + fmt(hay) + ' ' + l.p.unidad + (min > 0 ? ' · mínimo ' + fmt(min) : '');
+      const inv = (o.pedido && (S.inv[o.getSuc()] || {})[l.p.sku]) || {};
+      const min = inv.minimo || 0;
+      const llega = inv.porLlegar || 0;
+      let t = (o.pedido ? 'Tienes ' : 'Hay ') + fmt(hay) + ' ' + l.p.unidad + (min > 0 ? ' · mínimo ' + fmt(min) : '') + (llega > 0 ? ' · ya pedido ' + fmt(llega) : '');
       info.className = 'hint';
-      if (o.pedido && min > 0 && hay >= min) { info.className = 'hint alerta'; t += ' · ya cubres el mínimo'; }
+      if (o.pedido && min > 0 && hay + llega >= min) { info.className = 'hint alerta'; t += ' · ya cubres el mínimo'; }
       if (isFinite(base) && base > 0) {
         if (l.modo === 'presentacion') t = '= ' + fmt(base) + ' ' + l.p.unidad + ' · ' + t;
-        if (o.pedido) t += ' · con esto tendrías ' + fmt(hay + base);
+        if (o.pedido) t += ' · con esto tendrías ' + fmt(hay + llega + base);
         if (o.avisarExceso && base > stockDe(l.p.sku)) { info.className = 'hint alerta'; t += ' · es más de lo que hay registrado'; }
       }
       info.textContent = t;
@@ -446,12 +493,12 @@ function pintarLogin() {
 
 /* ---------- Estructura ---------- */
 function tabsDisponibles() {
-  if (S.sesion.tablet) return ['Salidas'];
+  if (S.sesion.tablet) return ['Salidas', 'Conteo'];
   const r = rol();
-  if (r === 'produccion') return user().autoriza ? ['Salidas', 'Usuarios'] : ['Salidas'];
+  if (r === 'produccion') return user().autoriza ? ['Salidas', 'Conteo', 'Usuarios'] : ['Salidas', 'Conteo'];
   const t = ['Entradas', 'Salidas', 'Inventario', 'Requisición'];
   if (r === 'admin' || r === 'almacenista') t.push('General', 'Catálogo', 'Proveedores');
-  t.push('Configuración', 'Movimientos');
+  t.push('Conteo', 'Configuración', 'Movimientos');
   if (r === 'admin') t.push('Reportes');
   if (user().autoriza) t.push('Usuarios');
   return t;
@@ -473,11 +520,11 @@ const claveTutorial = () => 'tutorialJacobo_' + user().usuario + (S.sesion.table
 
 function tutorial() {
   const intro = S.sesion.tablet
-    ? 'Esta tablet sirve para registrar las salidas de almacén. Cada persona se identifica con su PIN de 4 dígitos.'
+    ? 'Esta tablet sirve para registrar las salidas de almacén y hacer el inventario. Cada persona se identifica con su PIN de 4 dígitos.'
     : 'Este es el sistema de almacén de Jacobo. A continuación se explica para qué sirve cada pestaña. Esto solo aparece la primera vez que se entra.';
   const pasos = usaInicio()
     ? [['Bienvenido', 'Este es el sistema de almacén de Jacobo. En la pantalla de inicio están los botones de lo que se necesita según el puesto; "Más opciones" tiene el resto. Para regresar, se toca "← Inicio". Esto solo aparece la primera vez que se entra.']]
-    : [['Bienvenido', intro]].concat(tabsDisponibles().map(t => [t, TUTO[t]]));
+    : [['Bienvenido', intro]].concat(tabsDisponibles().map(t => [tituloTab(t), TUTO[t]]));
   let i = 0;
   const titulo = el('h2', {}), texto = el('p', { style: 'line-height:1.5' }), cuenta = el('p', { class: 'hint' });
   const fin = () => { velo.remove(); try { localStorage.setItem(claveTutorial(), '1'); } catch (e) {} };
@@ -512,7 +559,7 @@ function armarMarco() {
   barra.append(el('button', { class: 'btn', onclick: cerrarSesion }, tablet ? 'Cerrar tablet' : 'Salir'));
   const tabs = tabsDisponibles();
   const nav = el('nav', { class: 'tabs', id: 'tabs' });
-  if (!usaInicio() && tabs.length > 1) tabs.forEach(t => nav.append(el('button', { 'data-tab': t, onclick: () => { S.tab = t; mostrarTab(true); } }, t, t === 'Requisición' ? el('span', { class: 'pill', style: 'display:none' }) : null)));
+  if (!usaInicio() && tabs.length > 1) tabs.forEach(t => nav.append(el('button', { 'data-tab': t, onclick: () => { S.tab = t; mostrarTab(true); } }, tituloTab(t), t === 'Requisición' ? el('span', { class: 'pill', style: 'display:none' }) : null)));
   $('#app').replaceChildren(barra, usaInicio() || tabs.length > 1 ? nav : '', el('div', { class: 'aviso-ver', id: 'avisoVer', style: 'display:none' }), el('div', { class: 'ayuda', id: 'ayuda' }), el('main', { id: 'vista' }), el('p', { class: 'hint', style: 'text-align:center;margin:18px 0' }, 'Versión ' + VERSION));
   avisoVersion();
 }
@@ -548,7 +595,8 @@ const BOTONES = {
   General: ['🏬', 'Almacén general', 'Todo lo que hay en Otay, Río y Monarca'],
   'Requisición': ['🛒', 'Requisición', 'Pedir a almacén y recibir lo que viene en camino'],
   Entradas: ['🚚', 'Llegó mercancía', 'Registrar lo que llegó con su nota'],
-  Configuración: ['📝', 'Inventario', 'Contar lo que hay y poner mínimos'],
+  Conteo: ['📝', 'Inventario', 'Contar paso a paso, por secciones'],
+  Configuración: ['⚖️', 'Mínimos y unidades', 'Lista completa para corregir varios a la vez'],
   Salidas: ['📤', 'Salidas', 'Anotar lo que se saca'],
   Proveedores: ['📞', 'Proveedores', 'Contactos y pedir faltantes'],
   'Catálogo': ['🗂️', 'Catálogo', 'Productos, unidades y presentaciones'],
@@ -561,9 +609,9 @@ const BOTONES_ALMACEN = {
   Entradas: ['🚚', 'Entradas', 'Registrar lo que llega de proveedores']
 };
 const AREAS = {
-  gerente: { nombre: 'Gerente', principales: ['Inventario', 'Requisición', 'Entradas', 'Configuración'], mas: ['Salidas', 'Movimientos', 'Usuarios'] },
-  almacenista: { nombre: 'Almacén', principales: ['General', 'Requisición', 'Entradas', 'Inventario', 'Configuración', 'Proveedores', 'Catálogo'], mas: ['Salidas', 'Movimientos', 'Usuarios'] },
-  admin: { nombre: 'Administración', principales: ['General', 'Inventario', 'Requisición', 'Entradas', 'Salidas', 'Configuración', 'Reportes'], mas: ['Catálogo', 'Proveedores', 'Movimientos', 'Usuarios'] }
+  gerente: { nombre: 'Gerente', principales: ['Inventario', 'Requisición', 'Entradas', 'Conteo'], mas: ['Salidas', 'Configuración', 'Movimientos', 'Usuarios'] },
+  almacenista: { nombre: 'Almacén', principales: ['General', 'Requisición', 'Entradas', 'Inventario', 'Conteo', 'Proveedores', 'Catálogo'], mas: ['Salidas', 'Configuración', 'Movimientos', 'Usuarios'] },
+  admin: { nombre: 'Administración', principales: ['General', 'Inventario', 'Requisición', 'Entradas', 'Salidas', 'Conteo', 'Reportes'], mas: ['Configuración', 'Catálogo', 'Proveedores', 'Movimientos', 'Usuarios'] }
 };
 const usaInicio = () => !S.sesion.tablet && rol() !== 'produccion';
 const nombreBoton = x => (typeof x === 'function' ? x() : x);
@@ -588,7 +636,7 @@ async function vInicio(box) {
       let bajos = 0, acaba = 0, conStock = 0;
       Object.values(S.inv[suc] || {}).forEach(f => {
         if (f.stock > 0) conStock++;
-        if (f.minimo > 0 && f.stock < f.minimo) bajos++;
+        if (porPedir(f)) bajos++;
         else { const a = alcanceDe({ stock: f.stock, sku: f.sku }, cons); if (a != null && a <= 3) acaba++; }
       });
       let contenido;
@@ -598,6 +646,8 @@ async function vInicio(box) {
       estado.replaceChildren(el('p', { style: 'margin:0' }, ...contenido));
     } catch (e) { estado.replaceChildren(el('p', { class: 'hint', style: 'margin:0' }, 'No se pudo revisar el inventario ahora.')); }
   })();
+  const captura = el('div');
+  avisosCaptura().then(a => { if (a.length) captura.replaceChildren(el('div', { class: 'card estado alto' }, a.map(t => el('p', { style: 'margin:0' }, t)))); }).catch(() => {});
   const verComo = rol() === 'admin'
     ? el('div', { style: 'margin-bottom:10px' }, el('label', {}, 'Ver el inicio como'),
       (() => { const sel = el('select', { onchange: () => { S.area = sel.value; mostrarTab(); } }, Object.keys(AREAS).map(k => el('option', { value: k }, AREAS[k].nombre))); sel.value = area; return sel; })())
@@ -605,6 +655,7 @@ async function vInicio(box) {
   const mas = def.mas.filter(t => permitidas.includes(t));
   box.replaceChildren(...[
     el('h2', {}, 'Hola, ' + user().nombre.split(' ')[0]),
+    captura,
     estado,
     el('div', { class: 'inicio' }, def.principales.filter(t => permitidas.includes(t)).map(boton)),
     mas.length ? el('details', { class: 'mas' }, el('summary', {}, 'Más opciones'), el('div', { class: 'inicio' }, mas.map(boton)), verComo ? el('div', { style: 'margin-top:12px' }, verComo) : null) : null].filter(Boolean));
@@ -627,8 +678,8 @@ async function mostrarTab(usarCache) {
   pintarPill();
   $('#ayuda').textContent = AYUDA[S.tab] || '';
   const box = $('#vista');
-  const vistas = { Inicio: vInicio, Salidas: vSalidas, Inventario: vInventario, General: vGeneral, Entradas: vEntradas, 'Requisición': vRequisicion, 'Catálogo': vCatalogo, Proveedores: vProveedores, Movimientos: vMovimientos, Configuración: vConfig, Reportes: vReportes, Usuarios: vUsuarios };
-  const guardable = S.tab !== 'Inicio';
+  const vistas = { Inicio: vInicio, Salidas: vSalidas, Inventario: vInventario, General: vGeneral, Entradas: vEntradas, 'Requisición': vRequisicion, 'Catálogo': vCatalogo, Proveedores: vProveedores, Movimientos: vMovimientos, Conteo: vConteo, Configuración: vConfig, Reportes: vReportes, Usuarios: vUsuarios };
+  const guardable = S.tab !== 'Inicio' && S.tab !== 'Conteo';
   const clave = S.tab + '|' + sucTrabajo();
   const previo = usarCache && guardable ? cacheVistas.get(clave) : null;
   const vivo = !!previo && Date.now() - previo.t < VIGENCIA_CACHE;
@@ -688,6 +739,8 @@ async function vSalidas(box) {
   btn.onclick = async () => {
     let items;
     try { items = picker.payload(); } catch (e) { return toast(e.message, true); }
+    const sigue = await confirmarNegativo(items.map(i => ({ nombre: prod(i.sku).nombre, unidad: prod(i.sku).unidad, hay: ((S.inv[suc] || {})[i.sku] || {}).stock || 0, sale: i.cantidad })));
+    if (!sigue) return;
     const pin = await pedirPin();
     if (!pin) return;
     await correr(btn, async () => {
@@ -715,7 +768,7 @@ function estadoDe(f, alc) {
 async function vInventario(box) {
   const suc = S.invSuc || sucTrabajo();
   S.invSuc = suc;
-  const [, , cons] = await Promise.all([cargarCat(), cargarInv(suc), cargarConsumo(suc).catch(() => null)]);
+  const [, , cons, sinCaptura] = await Promise.all([cargarCat(), cargarInv(suc), cargarConsumo(suc).catch(() => null), avisosCaptura(suc).catch(() => [])]);
   const escribe = puedeEscribir(suc);
   const q = el('input', { type: 'search', placeholder: 'Buscar producto…' });
   const soloBajos = el('input', { type: 'checkbox' });
@@ -743,7 +796,7 @@ async function vInventario(box) {
       }) : null;
       return el('tr', {},
         el('td', {}, el('b', {}, f.p.nombre), el('br'), el('small', { class: 'hint' }, f.p.sku)),
-        el('td', { class: 'n' }, fmt(f.stock) + ' ' + f.p.unidad),
+        el('td', { class: 'n' }, fmt(f.stock) + ' ' + f.p.unidad, f.porLlegar > 0 ? el('div', { class: 'hint' }, 'ya pedido ' + fmt(f.porLlegar)) : null),
         el('td', { class: 'n' }, txtAlcance(alc)),
         el('td', { class: 'n' }, minInp || (f.minimo ? fmt(f.minimo) : '—')),
         el('td', {}, el('span', { class: 'tag ' + cls }, txt)),
@@ -765,6 +818,7 @@ async function vInventario(box) {
         suc !== 'Otay' ? el('button', { class: 'btn am auto', onclick: () => requisicion(suc, filas()) }, 'Imprimir faltantes') : null,
         escribe && cons && cons.dias >= 3 ? el('button', { class: 'btn gris auto', onclick: () => modalSugeridos(suc, filas, cons, pintar) }, 'Mínimos sugeridos') : null),
       cons && cons.dias < 3 ? el('p', { class: 'hint' }, 'Cuando haya al menos 3 días de salidas registradas, aquí aparecerá para cuántos días alcanza cada producto.') : null,
+      sinCaptura.length ? el('p', { class: 'hint alerta' }, sinCaptura[0] + ' "Alcanza" puede mostrar más días de los reales.') : null,
       !escribe ? el('p', { class: 'hint' }, 'Solo lectura: es el inventario de otra sucursal.') : null,
       el('div', { class: 'tablaw' }, tabla)));
 }
@@ -816,15 +870,15 @@ async function vGeneral(box) {
 }
 
 function requisicion(suc, filas) {
-  const bajos = filas.filter(f => f.minimo > 0 && f.stock < f.minimo);
-  if (!bajos.length) return toast('No hay productos por debajo del mínimo');
+  const bajos = filas.filter(porPedir);
+  if (!bajos.length) return toast('No falta pedir nada: lo que está bajo ya se pidió o no hay productos por debajo del mínimo');
   const tbody = el('tbody', {}, bajos.map(f => {
-    const pedir = Math.round((f.minimo - Math.max(f.stock, 0)) * 1000) / 1000;
+    const pedir = Math.round((f.minimo - Math.max(f.stock, 0) - (f.porLlegar || 0)) * 1000) / 1000;
     const pres = f.p.factor !== 1 ? '≈ ' + Math.ceil(pedir / f.p.factor) + ' ' + f.p.presentacion : '';
-    return el('tr', {}, el('td', {}, f.p.sku), el('td', {}, f.p.nombre), el('td', { class: 'n' }, fmt(f.stock)), el('td', { class: 'n' }, fmt(f.minimo)),
+    return el('tr', {}, el('td', {}, f.p.sku), el('td', {}, f.p.nombre), el('td', { class: 'n' }, fmt(f.stock)), el('td', { class: 'n' }, f.porLlegar ? fmt(f.porLlegar) : ''), el('td', { class: 'n' }, fmt(f.minimo)),
       el('td', { class: 'n' }, el('b', {}, fmt(pedir) + ' ' + f.p.unidad)), el('td', {}, pres));
   }));
-  const tabla = el('table', {}, el('thead', {}, el('tr', {}, ['SKU', 'Producto', 'Hay', 'Mínimo', 'A pedir', 'Aprox.'].map((h, i) => el('th', { class: i > 1 && i < 5 ? 'n' : '' }, h)))), tbody);
+  const tabla = el('table', {}, el('thead', {}, el('tr', {}, ['SKU', 'Producto', 'Hay', 'Ya pedido', 'Mínimo', 'A pedir', 'Aprox.'].map((h, i) => el('th', { class: i > 1 && i < 6 ? 'n' : '' }, h)))), tbody);
   const velo = el('div', { class: 'velo' });
   velo.append(el('div', { class: 'modal', style: 'max-width:760px' }, el('h2', {}, 'Faltantes · ' + suc), el('div', { class: 'tablaw' }, tabla),
     el('div', { class: 'acc' }, el('button', { class: 'btn gris', onclick: () => velo.remove() }, 'Cerrar'),
@@ -860,7 +914,7 @@ function modalSugeridos(suc, filas, cons, repintar) {
     texto: 'Aplicar los marcados', clase: 'am', fn: async () => {
       const items = [...marcas].filter(([, m]) => m.chk.checked).map(([sku, m]) => ({ sku, minimo: m.nuevo }));
       if (!items.length) throw new Error('No hay ninguno marcado');
-      await api('setMinimos', { sucursal: suc, items });
+      for (let i = 0; i < items.length; i += 100) await api('setMinimos', { sucursal: suc, items: items.slice(i, i + 100) });
       items.forEach(i => { (S.inv[suc][i.sku] = S.inv[suc][i.sku] || { sku: i.sku, stock: 0 }).minimo = i.minimo; });
       repintar();
       toast('Mínimos guardados');
@@ -994,6 +1048,8 @@ async function vRequisicion(box) {
       acciones.append(el('button', { class: 'btn am chico', onclick: ev => correr(ev.currentTarget, async () => {
         const enviar = e.items.map(i => ({ sku: i.sku, enviar: parseNum(campos[i.sku].value) }));
         if (enviar.some(i => !isFinite(i.enviar) || i.enviar < 0)) throw new Error('Escribe cuánto se envía de cada producto (0 si no se manda)');
+        const sigue = await confirmarNegativo(e.items.map((i, k) => ({ nombre: i.producto, unidad: i.unidad, hay: ((S.inv[e.origen] || {})[i.sku] || {}).stock || 0, sale: enviar[k].enviar })).filter(x => x.sale > 0));
+        if (!sigue) return;
         const pin = await pedirPin();
         if (!pin) return;
         const r = await api('confirmarEnvio', { id: e.id, items: enviar, pin });
@@ -1007,7 +1063,7 @@ async function vRequisicion(box) {
         if (!pin) return;
         await api('cancelarRequisicion', { id: e.id, pin });
         toast('Requisición ' + e.id + ' cancelada');
-        await cargarLista();
+        await Promise.all([cargarLista(), actualizarFaltan()]);
       }) }, 'Cancelar requisición'));
     }
     if (recibe) {
@@ -1017,7 +1073,7 @@ async function vRequisicion(box) {
         if (!pin) return;
         const r = await api('recibirRequisicion', { id: e.id, items: cantidades, pin });
         toast(r.estado === 'RECIBIDA' ? 'Recibida. Ya está en tu inventario.' : 'Recibida con diferencias');
-        await cargarLista();
+        await Promise.all([cargarLista(), actualizarFaltan()]);
       });
       const recibido = el('button', { class: 'btn am chico', onclick: ev => confirmar(enviados.map(i => ({ sku: i.sku, recibido: i.enviado })), ev) }, 'Recibido');
       const faltante = el('button', { class: 'btn gris chico', onclick: () => {
@@ -1058,15 +1114,20 @@ async function vRequisicion(box) {
   };
   const picker = crearPicker({ getSuc: () => destino, presentacion: true, pedido: true });
   const faltan = el('div');
+  async function actualizarFaltan() {
+    if (!destino) return;
+    await cargarInv(destino);
+    pintarFaltan();
+  }
   function pintarFaltan() {
     const bajos = S.cat.filter(p => p.activo).map(p => Object.assign({ p }, (S.inv[destino] || {})[p.sku] || { stock: 0, minimo: 0 }))
-      .filter(f => f.minimo > 0 && f.stock < f.minimo);
+      .filter(porPedir);
     faltan.replaceChildren(
       el('h3', {}, 'Esto te hace falta en ' + destino),
       ...(bajos.length ? bajos.map(f => el('div', { class: 'contacto' },
-        el('div', {}, el('b', {}, f.p.nombre), el('br'), el('small', { class: 'hint' }, 'Tienes ' + fmt(f.stock) + ' ' + f.p.unidad + ' · mínimo ' + fmt(f.minimo))),
+        el('div', {}, el('b', {}, f.p.nombre), el('br'), el('small', { class: 'hint' }, 'Tienes ' + fmt(f.stock) + ' ' + f.p.unidad + ' · mínimo ' + fmt(f.minimo) + (f.porLlegar ? ' · ya pedido ' + fmt(f.porLlegar) : ''))),
         el('button', { class: 'btn chico gris', onclick: () => picker.agregar(f.p) }, 'Pedir')))
-        : [el('p', { class: 'hint' }, 'Nada por debajo del mínimo en ' + destino + '.')]));
+        : [el('p', { class: 'hint' }, 'Nada por pedir en ' + destino + '. Lo que está bajo ya se pidió o viene en camino.')]));
   }
   const mas = el('div', { class: 'card', style: 'display:none' });
   function pintarMas(lista) {
@@ -1113,7 +1174,7 @@ async function vRequisicion(box) {
       picker.limpiar();
       nota.value = '';
       toast('Requisición ' + r.id + ' cargada. ' + aQuien.value + ' la confirmará.');
-      await cargarLista();
+      await Promise.all([cargarLista(), actualizarFaltan()]);
     });
   };
   box.replaceChildren(el('h2', {}, 'Requisición'),
@@ -1229,6 +1290,31 @@ function modalContacto(prov, c, despues) {
     }]);
 }
 
+function modalSurte(prov, despues) {
+  const marcados = new Set(prov.surte);
+  const q = el('input', { type: 'search', placeholder: 'Buscar producto o sección…' });
+  const lista = el('div', { style: 'max-height:50vh;overflow:auto;margin-top:8px' });
+  const visibles = () => { const t = norm(q.value).split(/\s+/).filter(Boolean); return S.cat.filter(p => p.activo && t.every(x => p._h.includes(x))); };
+  function pintar() {
+    lista.replaceChildren(...visibles().map(p => {
+      const chk = el('input', { type: 'checkbox', onchange: () => { if (chk.checked) marcados.add(p.sku); else marcados.delete(p.sku); } });
+      chk.checked = marcados.has(p.sku);
+      return el('label', { class: 'check' }, chk, el('span', {}, p.nombre, el('br'), el('small', { class: 'hint' }, p.categoria)));
+    }));
+  }
+  q.addEventListener('input', pintar);
+  pintar();
+  modal('Productos que surte · ' + prov.empresa, el('div', {}, q,
+    el('button', { type: 'button', class: 'btn chico gris', style: 'margin-top:8px', onclick: () => { visibles().forEach(p => marcados.add(p.sku)); pintar(); } }, 'Marcar todos los de la lista'), lista),
+  [{ texto: 'Cancelar', clase: 'gris', cerrar: true }, {
+    texto: 'Guardar', clase: 'am', fn: async () => {
+      await api('guardarSurte', { id: prov.id, skus: [...marcados] });
+      provAbierto = prov.id;
+      await despues();
+    }
+  }]);
+}
+
 function confirmarQuitar(titulo, texto, accion, despues) {
   modal(titulo, el('p', {}, texto), [{ texto: 'Cancelar', clase: 'gris', cerrar: true }, { texto: 'Quitar', clase: 'am', fn: async () => { await accion(); await despues(); } }]);
 }
@@ -1236,20 +1322,22 @@ function confirmarQuitar(titulo, texto, accion, despues) {
 async function vProveedores(box) {
   const sucP = sucTrabajo();
   const [r] = await Promise.all([api('listarProveedores'), cargarCat(), cargarInv(sucP)]);
-  const faltantes = S.cat.filter(p => p.activo).filter(p => { const i = (S.inv[sucP] || {})[p.sku]; return i && i.minimo > 0 && i.stock < i.minimo; }).map(p => p.nombre);
+  const porPedirAhora = S.cat.filter(p => p.activo && porPedir((S.inv[sucP] || {})[p.sku] || {}));
   const recargar = () => mostrarTab();
   const tarjetas = r.proveedores.map(p => {
+    const faltantes = porPedirAhora.filter(x => p.surte.includes(x.sku)).map(x => x.nombre);
     const d = el('details', { class: 'card' },
       el('summary', {}, el('b', {}, p.empresa), el('span', { class: 'hint' }, '  ·  ' + p.contactos.length + (p.contactos.length === 1 ? ' persona' : ' personas'))),
       ...p.contactos.map(c => el('div', { class: 'contacto' },
         el('div', {}, el('b', {}, c.nombre), c.puesto ? el('span', { class: 'hint' }, ' · ' + c.puesto) : null, el('br'), el('small', { class: 'hint' }, telBonito(c.telefono))),
         el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' },
           el('a', { class: 'btn chico wa', href: enlaceWhatsApp(c), target: '_blank', rel: 'noopener' }, 'WhatsApp'),
-          faltantes.length ? el('a', { class: 'btn chico wa', href: enlaceWhatsApp(c, faltantes), target: '_blank', rel: 'noopener', title: 'Manda la lista de lo que está por debajo del mínimo en ' + sucP }, 'Pedir faltantes de ' + sucP) : null,
+          faltantes.length ? el('a', { class: 'btn chico wa', href: enlaceWhatsApp(c, faltantes), target: '_blank', rel: 'noopener', title: 'Manda lo que falta en ' + sucP + ' y surte esta empresa' }, 'Pedir faltantes de ' + sucP) : null,
           el('button', { class: 'btn chico gris', onclick: () => modalContacto(p, c, recargar) }, 'Editar'),
           el('button', { class: 'btn chico gris', onclick: () => confirmarQuitar('Quitar a ' + c.nombre, 'Ya no aparecerá en la lista.', () => api('guardarContacto', { id: c.id, quitar: true }), recargar) }, 'Quitar')))),
       el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px' },
         el('button', { class: 'btn chico am', onclick: () => modalContacto(p, null, recargar) }, '+ Agregar persona'),
+        el('button', { class: 'btn chico gris', onclick: () => modalSurte(p, recargar) }, 'Productos que surte (' + p.surte.length + ')'),
         el('button', { class: 'btn chico gris', onclick: () => modalEmpresa(p, recargar) }, 'Editar empresa'),
         el('button', { class: 'btn chico gris', onclick: () => confirmarQuitar('Quitar ' + p.empresa, 'Se quita la empresa con todas sus personas.', () => api('guardarProveedor', { id: p.id, quitar: true }), recargar) }, 'Quitar empresa')));
     d.open = provAbierto === p.id;
@@ -1285,7 +1373,177 @@ async function vMovimientos(box) {
   buscar.click();
 }
 
-/* ---------- Configuración inicial ---------- */
+/* ---------- Inventario guiado ---------- */
+const DIAS_CONTEO = 7; // un producto contado hace menos de estos días ya no se vuelve a pedir
+
+async function vConteo(box) {
+  const suc = sucTrabajo();
+  const gestor = !S.sesion.tablet && rol() !== 'produccion';
+  let prods = [];
+  // Lo contado y no guardado se queda en este equipo hasta por un día: { sku: { cerr, suel, hay, no, t, unidad, pres, factor } }
+  const clave = 'conteoJacobo_' + suc;
+  let borrador = {};
+  try { borrador = JSON.parse(localStorage.getItem(clave)) || {}; } catch (e) {}
+  Object.keys(borrador).forEach(k => { if (Date.now() - borrador[k].t > 864e5) delete borrador[k]; });
+  const recordar = () => { try { localStorage.setItem(clave, JSON.stringify(borrador)); } catch (e) {} };
+  const contado = d => d && (d.no || d.hay != null);
+  const hechos = () => prods.filter(p => contado(borrador[p.sku]));
+  const reciente = p => p.contado && (new Date(hoy() + 'T12:00:00') - new Date(p.contado + 'T12:00:00')) / 864e5 < DIAS_CONTEO;
+  const listo = p => reciente(p) || contado(borrador[p.sku]);
+  const seccion = p => p.categoria || 'Sin sección';
+  const forma = p => { const d = borrador[p.sku] || {}; return { unidad: d.unidad || p.unidad, pres: d.pres != null ? d.pres : p.presentacion, factor: d.factor || p.factor }; };
+  const avance = (n, total) => el('div', { class: 'avance' + (n >= total ? ' fin' : '') }, el('i', { style: 'width:' + (total ? Math.round(n / total * 100) : 0) + '%' }));
+  const cuantos = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+  const pintar = (...nodos) => { box.replaceChildren(...nodos.filter(Boolean)); window.scrollTo(0, 0); };
+
+  async function cargar() {
+    const r = await api('configInicial', { sucursal: suc });
+    prods = r.productos.filter(p => p.estado !== 'NA').sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
+  }
+
+  function verSecciones() {
+    const grupos = {};
+    prods.forEach(p => { const g = grupos[seccion(p)] = grupos[seccion(p)] || []; g.push(p); });
+    const nombres = Object.keys(grupos).sort((a, b) => grupos[a].every(listo) - grupos[b].every(listo) || a.localeCompare(b));
+    const n = hechos().length;
+    const total = prods.filter(listo).length;
+    pintar(
+      el('h2', {}, 'Inventario · ' + suc),
+      el('div', { class: 'card' }, el('p', { style: 'margin:0 0 10px' }, el('b', {}, total + ' de ' + prods.length), ' productos contados esta semana'), avance(total, prods.length)),
+      n ? el('div', { class: 'card estado' }, el('div', { class: 'fila', style: 'align-items:center' },
+        el('span', {}, cuantos(n, 'producto contado', 'productos contados') + ' sin guardar'),
+        el('button', { class: 'btn am auto', onclick: verResumen }, 'Revisar y guardar'))) : null,
+      el('h3', {}, '¿Qué se va a contar?'),
+      el('div', { class: 'inicio' }, nombres.map(s => {
+        const g = grupos[s], h = g.filter(listo).length;
+        return el('button', { class: 'gran', onclick: () => empezar(g) }, el('b', {}, s), el('small', {}, h === g.length ? 'Listo' : h + ' de ' + g.length), avance(h, g.length));
+      })));
+  }
+
+  // Se piden solo los que faltan; si la sección ya está completa, se vuelve a contar entera.
+  function empezar(grupo) {
+    const faltan = grupo.filter(p => !listo(p));
+    contar(faltan.length ? faltan : grupo, 0);
+  }
+
+  function contar(cola, i) {
+    if (i >= cola.length) return verResumen();
+    const p = cola[i];
+    const f = forma(p);
+    const d = borrador[p.sku] || {};
+    const empaque = f.factor > 1;
+    const total = el('p', { class: 'total' });
+    const campo = valor => el('input', { inputmode: 'decimal', autocomplete: 'off', placeholder: '0', value: valor == null ? '' : valor, oninput: sumar, onkeydown: e => { if (e.key === 'Enter') siguiente(); } });
+    const cerr = empaque ? campo(d.cerr) : null;
+    const suel = campo(d.suel);
+    const num = x => (!x || x.value.trim() === '' ? 0 : parseNum(x.value));
+    const hay = () => Math.round((num(cerr) * f.factor + num(suel)) * 1000) / 1000;
+    const vacio = () => !suel.value.trim() && !(cerr && cerr.value.trim());
+    function sumar() { total.textContent = empaque && !vacio() && isFinite(hay()) ? 'Total: ' + fmt(hay()) + ' ' + f.unidad : ''; }
+    const paso = x => {
+      const mover = n => { x.value = Math.max(0, Math.round(((num(x) || 0) + n) * 1000) / 1000); sumar(); };
+      return el('div', { class: 'paso' }, el('button', { type: 'button', 'aria-label': 'Quitar uno', onclick: () => mover(-1) }, '−'), x, el('button', { type: 'button', 'aria-label': 'Agregar uno', onclick: () => mover(1) }, '+'));
+    };
+    function anotar(datos) {
+      borrador[p.sku] = Object.assign({}, d.unidad ? { unidad: d.unidad, pres: d.pres, factor: d.factor } : {}, datos, { t: Date.now() });
+      recordar();
+      contar(cola, i + 1);
+    }
+    function siguiente() {
+      if (vacio()) return toast('Falta la cantidad. Si no hay, se toca "No hay".', true);
+      const n = hay();
+      if (!(n >= 0)) return toast('La cantidad no es válida', true);
+      const datos = { cerr: cerr ? cerr.value : null, suel: suel.value, hay: n };
+      // Si cambia mucho contra lo registrado, se pregunta una vez.
+      if (p.estado === 'SI' && p.stock > 0 && Math.abs(n - p.stock) > p.stock / 2) {
+        return modal('¿Está bien la cantidad?', el('div', {}, el('p', {}, p.nombre), el('div', { class: 'dato' }, 'Se contó ' + fmt(n) + ' ' + f.unidad + ' y el sistema tiene ' + fmt(p.stock) + '.')),
+          [{ texto: 'Contar otra vez', clase: 'gris', cerrar: true }, { texto: 'Sí, está bien', clase: 'am', fn: async () => anotar(datos) }]);
+      }
+      anotar(datos);
+    }
+    pintar(el('div', { class: 'guia' },
+      el('div', { class: 'tope' }, el('button', { class: 'btn chico gris', onclick: () => (i ? contar(cola, i - 1) : verSecciones()) }, i ? '← Anterior' : '← Secciones'), el('span', {}, (i + 1) + ' de ' + cola.length)),
+      avance(i, cola.length),
+      el('div', { class: 'card prod', style: 'margin-top:14px' },
+        el('h2', {}, p.nombre), el('small', { class: 'hint' }, seccion(p)),
+        empaque ? [el('label', {}, 'Cerrados · ' + f.pres), paso(cerr), el('label', {}, 'Abierto o suelto, en ' + f.unidad), paso(suel)]
+          : [el('label', {}, '¿Cuánto hay? · ' + f.unidad), paso(suel)],
+        total,
+        el('button', { class: 'btn am grande', onclick: siguiente }, 'Siguiente'),
+        el('div', { class: 'otras' },
+          el('button', { class: 'btn chico gris', onclick: () => anotar({ cerr: null, suel: '0', hay: 0 }) }, 'No hay'),
+          el('button', { class: 'btn chico gris', onclick: () => contar(cola, i + 1) }, 'Saltar'),
+          gestor ? el('button', { class: 'btn chico gris', onclick: () => anotar({ no: true }) }, 'No se maneja') : null)),
+      el('div', { class: 'tope' },
+        gestor ? el('button', { class: 'liga', onclick: () => cambiarForma(p, () => contar(cola, i)) }, 'Se cuenta de otra forma') : el('span'),
+        hechos().length ? el('button', { class: 'liga', onclick: verResumen }, 'Terminar por ahora') : null)));
+    sumar();
+    if (window.matchMedia('(pointer:fine)').matches) (cerr || suel).focus();
+  }
+
+  function cambiarForma(p, despues) {
+    const f = forma(p);
+    const uni = el('select', { disabled: p.unidadBloqueada }, [...new Set([p.unidad, ...UNIDADES])].map(u => el('option', { value: u }, u)));
+    uni.value = f.unidad;
+    const pres = el('input', { value: f.pres || '', placeholder: 'Ej. Saco 25 kg' });
+    const fac = el('input', { inputmode: 'decimal', value: f.factor > 1 ? f.factor : '', placeholder: 'Ej. 25' });
+    modal('¿Cómo se cuenta?', el('div', {}, el('p', { class: 'hint' }, p.nombre + '. El cambio aplica para las tres sucursales.'),
+      el('label', {}, 'Unidad'), uni, p.unidadBloqueada ? el('p', { class: 'hint' }, 'Ya hay existencias con esta unidad; se cambia desde el Catálogo.') : null,
+      el('label', {}, 'Empaque en que viene (opcional)'), pres, el('label', {}, 'Cuánto trae cada empaque'), fac),
+    [{ texto: 'Cancelar', clase: 'gris', cerrar: true }, {
+      texto: 'Usar así', clase: 'am', fn: async () => {
+        const n = fac.value.trim() ? parseNum(fac.value) : 1;
+        if (!(n > 0)) throw new Error('El contenido del empaque no es válido');
+        if (n !== 1 && !pres.value.trim()) throw new Error('Falta el nombre del empaque (ej. Saco 25 kg)');
+        borrador[p.sku] = { unidad: uni.value, pres: pres.value.trim(), factor: n, t: Date.now() };
+        recordar();
+        despues();
+      }
+    }]);
+  }
+
+  function verResumen() {
+    const lista = hechos();
+    if (!lista.length) return verSecciones();
+    const guardar = el('button', { class: 'btn am grande' }, 'Guardar inventario');
+    guardar.onclick = async () => {
+      const pin = await pedirPin();
+      if (!pin) return;
+      await correr(guardar, async () => {
+        for (let k = 0; k < lista.length; k += 40) {
+          const lote = lista.slice(k, k + 40);
+          await api('guardarConfig', {
+            sucursal: suc, pin, items: lote.map(p => {
+              const d = borrador[p.sku];
+              const it = { sku: p.sku, unidad: forma(p).unidad, hay: d.no ? '' : d.hay, noManeja: !!d.no, hace: Math.round((Date.now() - d.t) / 1000) };
+              if (d.unidad) { it.presentacion = d.pres; it.factor = d.factor; }
+              return it;
+            })
+          });
+          lote.forEach(p => delete borrador[p.sku]);
+          recordar();
+        }
+        toast('Inventario guardado: ' + cuantos(lista.length, 'producto', 'productos'));
+        await cargar();
+        verSecciones();
+      });
+    };
+    pintar(el('div', { class: 'guia' },
+      el('div', { class: 'tope' }, el('button', { class: 'btn chico gris', onclick: verSecciones }, '← Seguir contando')),
+      el('h2', {}, 'Revisar y guardar'),
+      el('div', { class: 'card' }, lista.map(p => {
+        const d = borrador[p.sku];
+        return el('div', { class: 'contacto', style: 'flex-wrap:nowrap' }, el('span', {}, p.nombre), el('span', { style: 'display:flex;gap:10px;align-items:center;flex:none' },
+          el('b', {}, d.no ? 'No se maneja' : fmt(d.hay) + ' ' + forma(p).unidad), el('button', { class: 'btn chico gris', onclick: () => contar([p], 0) }, 'Cambiar')));
+      })),
+      guardar));
+  }
+
+  await cargar();
+  verSecciones();
+}
+
+/* ---------- Mínimos y unidades ---------- */
 async function vConfig(box) {
   await cargarCat();
   let suc = sucTrabajo();
@@ -1381,7 +1639,7 @@ async function vConfig(box) {
       await cargar();
     });
   };
-  box.replaceChildren(el('h2', {}, 'Inventario'),
+  box.replaceChildren(el('h2', {}, 'Mínimos y unidades'),
     el('div', { class: 'card' },
       selSuc ? el('div', {}, el('label', {}, 'Sucursal'), selSuc) : null,
       resumen, progreso),
