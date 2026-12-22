@@ -96,6 +96,9 @@ td.n,th.n{text-align:right}
 .tag.bajo{background:var(--nf);color:var(--nj)}
 .tag.rev{background:var(--rf);color:var(--ro)}
 .tag.ok{background:var(--vf);color:var(--vd)}
+.catfila td{background:var(--am2);font-weight:800;color:var(--ng);padding:8px 10px}
+.cero{color:var(--ro);font-weight:700}
+.pococ{color:var(--nj);font-weight:700}
 td input.min{width:84px;min-height:40px;padding:6px 8px;text-align:right}
 .suc{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .suc button{border:1.5px solid var(--bd);background:#fff;border-radius:99px;padding:8px 16px;font-weight:700;cursor:pointer;min-height:40px}
@@ -144,6 +147,7 @@ const AYUDA = {
   Entradas: 'Registra la mercancía que llega al almacén.',
   Salidas: 'Anota lo que se saca del almacén.',
   Inventario: 'Existencias por producto, ajustes, mínimos y lista de faltantes.',
+  General: 'Cuánto hay de cada producto en las tres sucursales, por sección.',
   'Requisición': 'Pide mercancía a otra sucursal, surte lo que piden y confirma lo que llega.',
   'Catálogo': 'Alta y edición de productos.',
   Proveedores: 'Empresas y personas de contacto, con WhatsApp.',
@@ -155,6 +159,7 @@ const AYUDA = {
 const TUTO = {
   Entradas: 'Aquí se registra la mercancía que llega al almacén. Se busca el producto por nombre, SKU o alias, se escribe cuánto llegó (por caja, bulto o la presentación que tenga) y se guarda. Se suma al inventario de la sucursal.',
   Salidas: 'Aquí se anota lo que se saca del almacén. Se busca el producto por nombre, SKU o alias, se escribe la cantidad y se registra. En la tablet, cada persona confirma con su PIN de 4 dígitos para saber quién lo sacó.',
+  General: 'Muestra, de cada producto, cuánto hay en Otay, en Río y en Monarca, y el total. Está ordenado por sección y se puede buscar por nombre. Solo se consulta; para mover cantidades se usan las demás pestañas.',
   Inventario: 'Muestra cuánto hay de cada producto en la sucursal. Desde aquí se ajusta por merma, daño o conteo real (siempre con un motivo), se cambia el mínimo de cada producto y se imprime la lista de faltantes: lo que está por debajo del mínimo.',
   'Requisición': 'Cada mañana el encargado arma la lista de lo que necesita. Primero elige su sucursal; entonces aparece "Esto te hace falta" (lo que está por debajo de su mínimo) y pide la cantidad que quiera. Al agregar un producto se ve cuánto tiene ya en su almacén, para no pedir de más. Al cargarla, almacén confirma cuánto manda de cada producto y eso sale de su inventario. Cuando llega, el gerente revisa: si todo está bien pica "Recibido"; si falta algo, "Producto faltante" y pone la cantidad real. Hasta entonces no se suma al inventario de la sucursal.',
   'Catálogo': 'Aquí se dan de alta y se editan los productos: nombre, alias para encontrarlos más fácil, categoría, unidad y presentación. El SKU se genera solo.',
@@ -441,7 +446,7 @@ function tabsDisponibles() {
   const r = rol();
   if (r === 'produccion') return user().autoriza ? ['Salidas', 'Usuarios'] : ['Salidas'];
   const t = ['Entradas', 'Salidas', 'Inventario', 'Requisición'];
-  if (r === 'admin' || r === 'almacenista') t.push('Catálogo', 'Proveedores');
+  if (r === 'admin' || r === 'almacenista') t.push('General', 'Catálogo', 'Proveedores');
   t.push('Configuración', 'Movimientos');
   if (r === 'admin') t.push('Reportes');
   if (user().autoriza) t.push('Usuarios');
@@ -525,6 +530,7 @@ function pintarPill() {
 /* ---------- Inicio por área ---------- */
 const BOTONES = {
   Inventario: ['📦', () => 'Almacén ' + sucTrabajo(), 'Lo que hay, lo que falta y para cuántos días alcanza'],
+  General: ['🏬', 'Almacén general', 'Todo lo que hay en Otay, Río y Monarca'],
   'Requisición': ['🛒', 'Requisición', 'Pedir a almacén y recibir lo que viene en camino'],
   Entradas: ['🚚', 'Llegó mercancía', 'Registrar lo que llegó con su nota'],
   Configuración: ['📝', 'Inventario', 'Contar lo que hay y poner mínimos'],
@@ -541,8 +547,8 @@ const BOTONES_ALMACEN = {
 };
 const AREAS = {
   gerente: { nombre: 'Gerente', principales: ['Inventario', 'Requisición', 'Entradas', 'Configuración'], mas: ['Salidas', 'Movimientos', 'Usuarios'] },
-  almacenista: { nombre: 'Almacén', principales: ['Requisición', 'Entradas', 'Inventario', 'Configuración', 'Proveedores', 'Catálogo'], mas: ['Salidas', 'Movimientos', 'Usuarios'] },
-  admin: { nombre: 'Administración', principales: ['Inventario', 'Requisición', 'Entradas', 'Salidas', 'Configuración', 'Reportes'], mas: ['Catálogo', 'Proveedores', 'Movimientos', 'Usuarios'] }
+  almacenista: { nombre: 'Almacén', principales: ['General', 'Requisición', 'Entradas', 'Inventario', 'Configuración', 'Proveedores', 'Catálogo'], mas: ['Salidas', 'Movimientos', 'Usuarios'] },
+  admin: { nombre: 'Administración', principales: ['General', 'Inventario', 'Requisición', 'Entradas', 'Salidas', 'Configuración', 'Reportes'], mas: ['Catálogo', 'Proveedores', 'Movimientos', 'Usuarios'] }
 };
 const usaInicio = () => !S.sesion.tablet && rol() !== 'produccion';
 const nombreBoton = x => (typeof x === 'function' ? x() : x);
@@ -606,7 +612,7 @@ async function mostrarTab(usarCache) {
   pintarPill();
   $('#ayuda').textContent = AYUDA[S.tab] || '';
   const box = $('#vista');
-  const vistas = { Inicio: vInicio, Salidas: vSalidas, Inventario: vInventario, Entradas: vEntradas, 'Requisición': vRequisicion, 'Catálogo': vCatalogo, Proveedores: vProveedores, Movimientos: vMovimientos, Configuración: vConfig, Reportes: vReportes, Usuarios: vUsuarios };
+  const vistas = { Inicio: vInicio, Salidas: vSalidas, Inventario: vInventario, General: vGeneral, Entradas: vEntradas, 'Requisición': vRequisicion, 'Catálogo': vCatalogo, Proveedores: vProveedores, Movimientos: vMovimientos, Configuración: vConfig, Reportes: vReportes, Usuarios: vUsuarios };
   const guardable = S.tab !== 'Inicio';
   const clave = S.tab + '|' + sucTrabajo();
   const previo = usarCache && guardable ? cacheVistas.get(clave) : null;
@@ -745,6 +751,52 @@ async function vInventario(box) {
         escribe && cons && cons.dias >= 3 ? el('button', { class: 'btn gris auto', onclick: () => modalSugeridos(suc, filas, cons, pintar) }, 'Mínimos sugeridos') : null),
       cons && cons.dias < 3 ? el('p', { class: 'hint' }, 'Cuando haya al menos 3 días de salidas registradas, aquí aparecerá para cuántos días alcanza cada producto.') : null,
       !escribe ? el('p', { class: 'hint' }, 'Solo lectura: es el inventario de otra sucursal.') : null,
+      el('div', { class: 'tablaw' }, tabla)));
+}
+
+async function vGeneral(box) {
+  await Promise.all([cargarCat()].concat(SUCURSALES.map(cargarInv)));
+  const q = el('input', { type: 'search', placeholder: 'Buscar producto…' });
+  const secs = [...new Set(S.cat.filter(p => p.activo).map(p => p.categoria || 'Sin sección'))].sort((a, b) => a.localeCompare(b));
+  const sel = el('select', {}, el('option', { value: '' }, 'Todas las secciones'), secs.map(s => el('option', { value: s }, s)));
+  const soloAtender = el('input', { type: 'checkbox' });
+  const tbody = el('tbody');
+  const tabla = el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Producto'), SUCURSALES.map(s => el('th', { class: 'n' }, s)), el('th', { class: 'n' }, 'Total'))), tbody);
+  const dato = (p, s) => S.inv[s][p.sku] || { stock: 0, minimo: 0 };
+  const celda = (p, s) => {
+    const f = dato(p, s);
+    const cls = f.stock <= 0 ? 'cero' : (f.minimo > 0 && f.stock < f.minimo ? 'pococ' : '');
+    return el('td', { class: 'n ' + cls }, fmt(f.stock));
+  };
+  const atender = p => SUCURSALES.some(s => { const f = dato(p, s); return f.minimo > 0 && f.stock < f.minimo; });
+  function pintar() {
+    const t = norm(q.value).split(/\s+/).filter(Boolean);
+    const vis = S.cat.filter(p => p.activo && t.every(x => p._h.includes(x)) && (!sel.value || (p.categoria || 'Sin sección') === sel.value) && (!soloAtender.checked || atender(p)))
+      .sort((a, b) => (a.categoria || 'Sin sección').localeCompare(b.categoria || 'Sin sección') || a.nombre.localeCompare(b.nombre));
+    const filas = [];
+    let actual = null;
+    vis.forEach(p => {
+      const sec = p.categoria || 'Sin sección';
+      if (sec !== actual) { actual = sec; filas.push(el('tr', { class: 'catfila' }, el('td', { colspan: SUCURSALES.length + 2 }, sec))); }
+      const total = SUCURSALES.reduce((a, s) => a + dato(p, s).stock, 0);
+      filas.push(el('tr', {},
+        el('td', {}, el('b', {}, p.nombre), el('br'), el('small', { class: 'hint' }, p.unidad)),
+        SUCURSALES.map(s => celda(p, s)),
+        el('td', { class: 'n' }, el('b', {}, fmt(Math.round(total * 1000) / 1000)))));
+    });
+    if (!vis.length) filas.push(el('tr', {}, el('td', { colspan: SUCURSALES.length + 2, class: 'vacio' }, 'Sin resultados')));
+    tbody.replaceChildren(...filas);
+  }
+  q.addEventListener('input', pintar);
+  sel.addEventListener('change', pintar);
+  soloAtender.addEventListener('change', pintar);
+  pintar();
+  box.replaceChildren(
+    el('h2', {}, 'Almacén general'),
+    el('div', { class: 'card' },
+      el('div', { class: 'fila' }, q, sel,
+        el('label', { class: 'check auto', style: 'margin:0' }, soloAtender, el('span', {}, 'Solo lo que hay que atender'))),
+      el('p', { class: 'hint' }, 'En rojo: no hay. En naranja: está por debajo del mínimo de esa sucursal. Solo consulta.'),
       el('div', { class: 'tablaw' }, tabla)));
 }
 
