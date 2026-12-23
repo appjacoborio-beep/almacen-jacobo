@@ -141,7 +141,7 @@ details.card>summary{cursor:pointer;font-size:16px}
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbxndytbXA3p4z_id7yFYv0tE7iAan33C6Bv5ZpnqgqZxxe23jSDqTdMH0dA_3EjquO_2A/exec';
 // Mismo número que VERSION en Code.gs.
-const VERSION = '2026-12-23.1';
+const VERSION = '2026-12-23.3';
 const SUCURSALES = ['Otay', 'Río', 'Monarca'];
 const ROLES = { admin: 'Administrador', almacenista: 'Almacén', gerente: 'Encargado', produccion: 'Producción' };
 const ESTADOS = { PEDIDA: ['Pedida', 'bajo'], EN_TRANSITO: ['En camino', 'bajo'], RECIBIDA: ['Recibida', 'ok'], CON_DIFERENCIAS: ['Con diferencias', 'rev'], SIN_ENVIO: ['Sin envío', ''], CANCELADA: ['Cancelada', ''] };
@@ -363,14 +363,14 @@ function crearPicker(o) {
     q.value = '';
     res.replaceChildren();
     pintar();
-    const inp = lista.querySelector('[data-nuevo="' + (lineas.length - 1) + '"]');
+    const inp = lista.querySelector(nombre ? '[data-nuevo="' + (lineas.length - 1) + '"]' : '[data-nombre="' + (lineas.length - 1) + '"]');
     if (inp) inp.focus();
   }
 
   function filaNueva(l, i) {
-    const nom = el('input', { maxlength: 80, value: l.nombre, placeholder: 'Qué se necesita', oninput: () => { l.nombre = nom.value; } });
-    const inp = el('input', { class: 'cant', style: 'width:96px', 'data-nuevo': i, inputmode: 'decimal', placeholder: '0', autocomplete: 'off', value: l.cant, oninput: () => { l.cant = inp.value; } });
-    const sel = el('select', { class: 'unid', style: 'width:auto', onchange: () => { l.unidad = sel.value; } }, UNIDADES.map(u => el('option', { value: u }, u)));
+    const nom = el('input', { maxlength: 80, 'data-nombre': i, value: l.nombre, placeholder: 'Qué se necesita', oninput: () => { l.nombre = nom.value; } });
+    const inp = el('input', { class: 'cant', 'data-nuevo': i, inputmode: 'decimal', placeholder: '0', autocomplete: 'off', value: l.cant, oninput: () => { l.cant = inp.value; } });
+    const sel = el('select', { class: 'unid', onchange: () => { l.unidad = sel.value; } }, UNIDADES.map(u => el('option', { value: u }, u)));
     sel.value = l.unidad;
     return el('div', { class: 'linea' },
       el('div', {}, el('div', { class: 'nom' }, el('span', { class: 'tag ama' }, 'Nuevo'), ' ', nom),
@@ -421,7 +421,8 @@ function crearPicker(o) {
   }
 
   function pintar() {
-    lista.replaceChildren(...(lineas.length ? lineas.map(fila) : [el('p', { class: 'vacio' }, 'Busca arriba y toca el producto para agregarlo.')]));
+    lista.replaceChildren(...(lineas.length ? lineas.map(fila) : [el('p', { class: 'vacio' }, 'Busca arriba y toca el producto para agregarlo.')]),
+      ...(o.nuevo ? [el('button', { type: 'button', class: 'btn gris', style: 'margin-top:10px;width:100%', onclick: () => agregarNuevo('') }, '➕ Pedir algo que no está en la lista')] : []));
   }
 
   q.addEventListener('input', buscar);
