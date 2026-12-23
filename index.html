@@ -141,7 +141,7 @@ details.card>summary{cursor:pointer;font-size:16px}
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbxndytbXA3p4z_id7yFYv0tE7iAan33C6Bv5ZpnqgqZxxe23jSDqTdMH0dA_3EjquO_2A/exec';
 // Mismo número que VERSION en Code.gs.
-const VERSION = '2026-12-23.4';
+const VERSION = '2026-12-23.5';
 const SUCURSALES = ['Otay', 'Río', 'Monarca'];
 const ROLES = { admin: 'Administrador', almacenista: 'Almacén', gerente: 'Encargado', produccion: 'Producción' };
 const ESTADOS = { PEDIDA: ['Pedida', 'bajo'], EN_TRANSITO: ['En camino', 'bajo'], RECIBIDA: ['Recibida', 'ok'], CON_DIFERENCIAS: ['Con diferencias', 'rev'], SIN_ENVIO: ['Sin envío', ''], CANCELADA: ['Cancelada', ''] };
@@ -242,16 +242,63 @@ function imprimir(titulo, sub, tabla) {
 // Lo que ya se vio se muestra al instante y se actualiza por detrás. Cualquier escritura borra ese caché.
 const LECTURAS = new Set(['login', 'yo', 'catalogo', 'inventario', 'listarRequisiciones', 'masPedidos', 'reporte', 'consumo', 'configInicial', 'listarProveedores', 'movimientos', 'listarUsuarios']);
 const cacheVistas = new Map();
+// Cada operación que guarda algo lleva un número (op). Si se corta el internet se reintenta con el mismo
+// número, y el servidor sabe que es la misma: no se guarda dos veces.
+const sinRespuesta = new Map();
+const nuevoOp = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+
 async function api(action, data) {
+  if (LECTURAS.has(action)) return pedir(action, data);
+  const clave = action + JSON.stringify(Object.assign({}, data, { pin: undefined }));
+  const previa = sinRespuesta.get(clave);
+  const op = previa && Date.now() - previa.t < 30 * 60000 ? previa.op : nuevoOp();
+  const envio = Object.assign({}, data, { op });
+  try {
+    let j;
+    try { j = await pedir(action, envio); }
+    catch (e) {
+      if (!e.sinRespuesta) throw e;
+      await new Promise(r => setTimeout(r, 1500));
+      j = await pedir(action, envio);
+    }
+    sinRespuesta.delete(clave);
+    return j;
+  } catch (e) {
+    if (!e.sinRespuesta) { sinRespuesta.delete(clave); throw e; }
+    sinRespuesta.set(clave, { op, t: Date.now() });
+    throw new Error('Se cortó la conexión y no se sabe si se guardó. Revisa el internet y vuelve a tocar el botón sin cambiar nada: no se duplica.');
+  }
+}
+
+// Igual que api, pero si se quiere sacar más de lo que hay pregunta antes de guardar
+async function apiSalida(action, data) {
+  try { return await api(action, data); }
+  catch (e) {
+    if (e.codigo !== 'EXCESO') throw e;
+    if (!(await confirmarExceso(e.message))) throw new Error('No se guardó. Corrige la cantidad.');
+    return api(action, Object.assign({}, data, { aceptaExceso: true }));
+  }
+}
+function confirmarExceso(detalle) {
+  return new Promise(resolve => {
+    modal('Es más de lo que hay registrado', el('div', {},
+      detalle.split('\n').map(t => el('p', { style: 'margin:0 0 8px;font-weight:600' }, t)),
+      el('p', { class: 'hint' }, 'Si la cantidad es correcta se puede guardar, pero el inventario quedará en negativo hasta que se cuente.')),
+    [{ texto: 'Corregir', clase: 'am', fn: () => resolve(false) }, { texto: 'Guardar así', clase: 'gris', fn: () => resolve(true) }]);
+  });
+}
+
+async function pedir(action, data) {
+  const sinResp = msg => Object.assign(new Error(msg), { sinRespuesta: true });
   let r;
   try {
     r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action, token: S.sesion && S.sesion.token }, data)) });
-  } catch (e) { throw new Error('No se pudo comunicar con el servidor (' + (e && e.message ? e.message : e) + '). Revisa el internet y la dirección del backend.'); }
+  } catch (e) { throw sinResp('No se pudo comunicar con el servidor (' + (e && e.message ? e.message : e) + '). Revisa el internet y la dirección del backend.'); }
   let j;
-  try { j = await r.json(); } catch (e) { throw new Error('El servidor no respondió como se esperaba (código ' + r.status + ').'); }
+  try { j = await r.json(); } catch (e) { throw sinResp('El servidor no respondió como se esperaba (código ' + r.status + ').'); }
   if (!j.ok) {
     if (j.code === 'AUTH' && action !== 'login') cerrarSesion();
-    throw new Error(j.error || 'Error');
+    throw Object.assign(new Error(j.error || 'Error'), { codigo: j.code });
   }
   if (action === 'login' || action === 'yo') S.vServidor = j.version || '';
   if (!LECTURAS.has(action)) { cacheVistas.clear(); S.consumo = {}; }
@@ -752,7 +799,7 @@ async function vSalidas(box) {
     const pin = await pedirPin();
     if (!pin) return;
     await correr(btn, async () => {
-      const r = await api('salida', { sucursal: suc, items, nota: nota.value, merma: motivo.value === 'merma', pin });
+      const r = await apiSalida('salida', { sucursal: suc, items, nota: nota.value, merma: motivo.value === 'merma', pin });
       aplicarStocks(r.stocks);
       picker.limpiar();
       nota.value = '';
@@ -841,10 +888,11 @@ async function vGeneral(box) {
   const dato = (p, s) => S.inv[s][p.sku] || { stock: 0, minimo: 0 };
   const celda = (p, s) => {
     const f = dato(p, s);
+    if (f.noManeja && !f.stock) return el('td', { class: 'n', title: 'No se maneja en ' + s }, '—');
     const cls = f.stock <= 0 ? 'cero' : (f.minimo > 0 && f.stock < f.minimo ? 'pococ' : '');
     return el('td', { class: 'n ' + cls }, fmt(f.stock));
   };
-  const atender = p => SUCURSALES.some(s => { const f = dato(p, s); return f.minimo > 0 && f.stock < f.minimo; });
+  const atender = p => SUCURSALES.some(s => { const f = dato(p, s); return !f.noManeja && f.minimo > 0 && f.stock < f.minimo; });
   function pintar() {
     const t = norm(q.value).split(/\s+/).filter(Boolean);
     const vis = S.cat.filter(p => p.activo && t.every(x => p._h.includes(x)) && (!sel.value || (p.categoria || 'Sin sección') === sel.value) && (!soloAtender.checked || atender(p)))
@@ -872,7 +920,7 @@ async function vGeneral(box) {
     el('div', { class: 'card' },
       el('div', { class: 'fila' }, q, sel,
         el('label', { class: 'check auto', style: 'margin:0' }, soloAtender, el('span', {}, 'Solo lo que hay que atender'))),
-      el('p', { class: 'hint' }, 'En rojo: no hay. En naranja: está por debajo del mínimo de esa sucursal. Solo consulta.'),
+      el('p', { class: 'hint' }, 'En rojo: no hay. En naranja: está por debajo del mínimo de esa sucursal. Con —: no se maneja ahí. Solo consulta.'),
       el('div', { class: 'tablaw' }, tabla)));
 }
 
@@ -951,7 +999,7 @@ function modalAjuste(p, suc, actual, repintar) {
         if (!isFinite(n)) throw new Error('Escribe la cantidad');
         const pin = await pedirPin();
         if (!pin) throw new Error('No se guardó: falta el PIN');
-        const r = await api('ajustar', Object.assign({ sucursal: suc, sku: p.sku, modo, motivo: motivo.value, pin }, modo === 'resta' ? { cantidad: n } : { real: n }));
+        const r = await apiSalida('ajustar', Object.assign({ sucursal: suc, sku: p.sku, modo, motivo: motivo.value, pin }, modo === 'resta' ? { cantidad: n } : { real: n }));
         aplicarStocks(r.stocks);
         repintar();
         toast('Ajuste guardado');
@@ -1057,7 +1105,7 @@ async function vRequisicion(box) {
         if (enviar.some(i => !isFinite(i.enviar) || i.enviar < 0)) throw new Error('Escribe cuánto se envía de cada producto (0 si no se manda)');
         const pin = await pedirPin();
         if (!pin) return;
-        const r = await api('confirmarEnvio', { id: e.id, items: enviar, pin });
+        const r = await apiSalida('confirmarEnvio', { id: e.id, items: enviar, pin });
         toast(r.estado === 'SIN_ENVIO' ? 'Requisición cerrada sin envío' : 'Envío confirmado. Ya salió de ' + e.origen + '.');
         await cargarLista();
       }) }, 'Confirmar envío'));
