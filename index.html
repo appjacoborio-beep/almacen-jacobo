@@ -141,7 +141,7 @@ details.card>summary{cursor:pointer;font-size:16px}
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbxndytbXA3p4z_id7yFYv0tE7iAan33C6Bv5ZpnqgqZxxe23jSDqTdMH0dA_3EjquO_2A/exec';
 // Mismo número que VERSION en Code.gs.
-const VERSION = '2026-12-23.3';
+const VERSION = '2026-12-23.4';
 const SUCURSALES = ['Otay', 'Río', 'Monarca'];
 const ROLES = { admin: 'Administrador', almacenista: 'Almacén', gerente: 'Encargado', produccion: 'Producción' };
 const ESTADOS = { PEDIDA: ['Pedida', 'bajo'], EN_TRANSITO: ['En camino', 'bajo'], RECIBIDA: ['Recibida', 'ok'], CON_DIFERENCIAS: ['Con diferencias', 'rev'], SIN_ENVIO: ['Sin envío', ''], CANCELADA: ['Cancelada', ''] };
@@ -320,6 +320,18 @@ function aplicarStocks(stocks) {
 const prod = sku => S.cat.find(p => p.sku === sku);
 
 /* ---------- Selector de productos (búsqueda + lista) ---------- */
+// Productos con nombre parecido, aunque sobren palabras o cambie el final (azucar 1kg → Azúcar Regular)
+const palabrasDe = t => norm(t).split(/[^a-z0-9ñ]+/).filter(x => x.length >= 3 && !/\d/.test(x) && !['con', 'para', 'por', 'del', 'las', 'los', 'kilo', 'kilos', 'caja', 'bolsa', 'paquete', 'pza', 'pieza', 'piezas'].includes(x));
+function parecidos(texto) {
+  const t = palabrasDe(texto);
+  if (!t.length) return [];
+  return S.cat.filter(p => p.activo).map(p => {
+    const w = palabrasDe(p.nombre + ' ' + p.alias);
+    const n = t.filter(x => w.some(y => y.startsWith(x.length > 5 ? x.slice(0, -1) : x) || (y.length >= 4 && x.startsWith(y)))).length;
+    return { p, n, w: w.length };
+  }).filter(x => x.n >= Math.ceil(t.length / 3)).sort((a, b) => b.n - a.n || a.w - b.w || a.p.nombre.localeCompare(b.p.nombre)).slice(0, 6).map(x => x.p);
+}
+
 function crearPicker(o) {
   let lineas = [];
   const q = el('input', { type: 'search', class: 'buscar', placeholder: 'Buscar por nombre, SKU o alias…', autocomplete: 'off', enterkeyhint: 'search' });
@@ -348,11 +360,15 @@ function crearPicker(o) {
     hallados.sort((a, b) => b[0] - a[0] || a[1].nombre.localeCompare(b[1].nombre));
     const nuevo = o.nuevo ? el('button', { type: 'button', class: 'nuevo', onclick: () => agregarNuevo(q.value) },
       el('span', {}, el('b', {}, '➕ No es ninguno de estos'), el('br'), el('small', {}, 'Pedir «' + q.value.trim() + '» como producto nuevo'))) : null;
-    if (!hallados.length) return res.replaceChildren(...[el('p', { class: 'vacio' }, 'No se encontró en la lista.'), nuevo].filter(Boolean));
-    res.replaceChildren(...hallados.slice(0, 8).map(([, p]) => el('button', { type: 'button', onclick: () => agregar(p) },
-      el('span', {}, el('b', {}, p.nombre), el('br'), el('small', {}, p.sku + (p.categoria ? ' · ' + p.categoria : ''))),
-      el('small', {}, (o.pedido ? 'Tienes ' : '') + fmt(stockDe(p.sku)) + ' ' + p.unidad))).concat(nuevo ? [nuevo] : []));
+    if (!hallados.length) {
+      const par = parecidos(q.value);
+      return res.replaceChildren(...[el('p', { class: 'vacio' }, par.length ? 'No está tal cual. ¿Es alguno de estos?' : 'No se encontró en la lista.'), ...par.map(p => opcion(p, () => agregar(p))), nuevo].filter(Boolean));
+    }
+    res.replaceChildren(...hallados.slice(0, 8).map(([, p]) => opcion(p, () => agregar(p))).concat(nuevo ? [nuevo] : []));
   }
+  const opcion = (p, fn) => el('button', { type: 'button', onclick: fn },
+    el('span', {}, el('b', {}, p.nombre), el('br'), el('small', {}, p.sku + (p.categoria ? ' · ' + p.categoria : ''))),
+    el('small', {}, (o.pedido ? 'Tienes ' : '') + fmt(stockDe(p.sku)) + ' ' + p.unidad));
 
   // Algo que no está en la lista: se escribe qué es y en qué unidad; al cargar la requisición se da de alta solo
   function agregarNuevo(texto) {
@@ -368,15 +384,25 @@ function crearPicker(o) {
   }
 
   function filaNueva(l, i) {
-    const nom = el('input', { maxlength: 80, 'data-nombre': i, value: l.nombre, placeholder: 'Qué se necesita', oninput: () => { l.nombre = nom.value; } });
+    const nom = el('input', { maxlength: 80, 'data-nombre': i, value: l.nombre, placeholder: 'Qué se necesita', oninput: () => { l.nombre = nom.value; sugerir(); } });
+    const sug = el('div', { class: 'resultados', style: 'grid-column:1/-1' });
+    // Mientras se escribe, muestra lo que ya existe para elegirlo en vez de duplicarlo
+    function sugerir() {
+      const par = parecidos(l.nombre);
+      sug.replaceChildren(...(par.length ? [el('small', { class: 'hint' }, '¿Es alguno de estos? Tócalo para usarlo.'), ...par.map(p => opcion(p, () => {
+        lineas = lineas.filter(x => x !== l);
+        agregar(p);
+      }))] : []));
+    }
     const inp = el('input', { class: 'cant', 'data-nuevo': i, inputmode: 'decimal', placeholder: '0', autocomplete: 'off', value: l.cant, oninput: () => { l.cant = inp.value; } });
     const sel = el('select', { class: 'unid', onchange: () => { l.unidad = sel.value; } }, UNIDADES.map(u => el('option', { value: u }, u)));
     sel.value = l.unidad;
+    sugerir();
     return el('div', { class: 'linea' },
       el('div', {}, el('div', { class: 'nom' }, el('span', { class: 'tag ama' }, 'Nuevo'), ' ', nom),
         el('div', { class: 'hint' }, 'No está en la lista: se dará de alta al cargar la requisición, en la sección «Por revisar».')),
       el('div', { class: 'ctl' }, inp, sel,
-        el('button', { type: 'button', class: 'x', title: 'Quitar', onclick: () => { lineas = lineas.filter(x => x !== l); pintar(); } }, '✕')));
+        el('button', { type: 'button', class: 'x', title: 'Quitar', onclick: () => { lineas = lineas.filter(x => x !== l); pintar(); } }, '✕')), sug);
   }
 
   function agregar(p) {
@@ -1168,10 +1194,14 @@ async function vCatalogo(box) {
   await cargarCat();
   const q = el('input', { type: 'search', placeholder: 'Buscar producto…' });
   const tbody = el('tbody');
+  const aviso = el('p', { class: 'hint' });
   function pintar() {
     const t = norm(q.value).split(/\s+/).filter(Boolean);
-    tbody.replaceChildren(...S.cat.filter(p => t.every(x => p._h.includes(x))).map(p => el('tr', {},
-      el('td', {}, p.sku), el('td', {}, el('b', {}, p.nombre), p.alias ? el('div', { class: 'hint' }, p.alias) : null),
+    const porRevisar = p => p.activo && p.categoria === 'Por revisar';
+    const n = S.cat.filter(porRevisar).length;
+    aviso.textContent = n ? (n === 1 ? 'Hay 1 producto nuevo por revisar.' : 'Hay ' + n + ' productos nuevos por revisar.') + ' Al ponerle su categoría se quita la etiqueta.' : '';
+    tbody.replaceChildren(...S.cat.filter(p => t.every(x => p._h.includes(x))).sort((a, b) => porRevisar(b) - porRevisar(a)).map(p => el('tr', {},
+      el('td', {}, p.sku), el('td', {}, el('b', {}, p.nombre), porRevisar(p) ? el('span', { class: 'tag ama', style: 'margin-left:6px' }, 'Nuevo') : null, p.alias ? el('div', { class: 'hint' }, p.alias) : null),
       el('td', {}, p.unidad), el('td', {}, p.factor !== 1 ? p.presentacion + ' (' + fmt(p.factor) + ')' : '—'),
       el('td', {}, el('span', { class: 'tag ' + (p.activo ? 'ok' : '') }, p.activo ? 'Activo' : 'Inactivo')),
       el('td', {}, el('button', { class: 'btn chico gris', onclick: () => formProducto(p, recargar) }, 'Editar')))));
@@ -1180,7 +1210,7 @@ async function vCatalogo(box) {
   q.addEventListener('input', pintar);
   pintar();
   box.replaceChildren(el('h2', {}, 'Catálogo de productos'),
-    el('div', { class: 'card' }, el('div', { class: 'fila' }, q, el('button', { class: 'btn am auto', onclick: () => formProducto(null, recargar) }, '+ Nuevo producto')),
+    el('div', { class: 'card' }, el('div', { class: 'fila' }, q, el('button', { class: 'btn am auto', onclick: () => formProducto(null, recargar) }, '+ Nuevo producto')), aviso,
       el('div', { class: 'tablaw' }, el('table', {}, el('thead', {}, el('tr', {}, ['SKU', 'Producto', 'Unidad', 'Se recibe en', 'Estado', ''].map(h => el('th', {}, h)))), tbody))));
 }
 
