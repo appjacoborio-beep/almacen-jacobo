@@ -140,6 +140,38 @@ details.card>summary{cursor:pointer;font-size:16px}
 .teclado button{font-size:26px;font-weight:700;min-height:64px;border-radius:12px;border:1.5px solid var(--bd);background:#fff;cursor:pointer}
 .dato{background:var(--am2);border-radius:10px;padding:12px 14px;margin:8px 0;font-size:17px}
 .dato b{font-size:20px;letter-spacing:1px}
+/* Animaciones: el emoji de cada botón mientras se espera, y entradas suaves */
+.emo{display:flex;flex-direction:column;align-items:center;gap:6px}
+.emo span{font-size:64px;line-height:1.1;display:block}
+.emo i{width:52px;height:8px;border-radius:50%;background:rgba(0,0,0,.14);animation:sombra .9s ease-in-out infinite}
+.emo b{color:var(--gr);font-size:15px;margin-top:8px}
+.cargando{padding:16vh 0;animation:aparece .25s .15s both}
+.espera{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);animation:aparece .15s both}
+.espera .emo{background:#fff;border-radius:20px;padding:24px 34px;min-width:190px;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}
+.m-salta{animation:salta .9s ease-in-out infinite}
+.m-rueda{animation:rueda 1.6s ease-in-out infinite}
+.m-vibra{animation:vibra 1.1s ease-in-out infinite}
+.m-mece{animation:mece 1.4s ease-in-out infinite}
+.m-sube{animation:sube 1.2s ease-in-out infinite}
+@keyframes salta{0%,100%{transform:translateY(0) scale(1.06,.92)}50%{transform:translateY(-22px) scale(1)}}
+@keyframes rueda{0%{transform:translateX(56px);opacity:0}25%,75%{opacity:1}50%{transform:translateX(0) rotate(-3deg)}100%{transform:translateX(-56px);opacity:0}}
+@keyframes vibra{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}}
+@keyframes mece{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(11deg)}}
+@keyframes sube{0%{transform:translateY(12px);opacity:.25}60%,80%{transform:translateY(-8px);opacity:1}100%{transform:translateY(-18px);opacity:0}}
+@keyframes sombra{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.65);opacity:.6}}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pasa{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes aviso{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+.entra{animation:entra .28s ease-out}
+.entra .inicio .gran{animation:entra .32s ease-out both}
+.entra .inicio .gran:nth-child(2){animation-delay:.04s}.entra .inicio .gran:nth-child(3){animation-delay:.08s}.entra .inicio .gran:nth-child(4){animation-delay:.12s}.entra .inicio .gran:nth-child(n+5){animation-delay:.16s}
+.guia .prod{animation:pasa .22s ease-out}
+.velo .modal{animation:entra .2s ease-out}
+#toast{animation:aviso .25s ease-out}
+.btn,.gran,.paso button,.teclado button{transition:transform .12s}
+.btn:active,.gran:active,.paso button:active,.teclado button:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.emo span{opacity:1!important;transform:none!important}}
 #impresion{display:none}
 @media print{
  body>*:not(#impresion){display:none!important}
@@ -225,6 +257,28 @@ function toast(msg, mal) {
   toastT = setTimeout(() => (t.style.display = 'none'), mal ? 5000 : 3000);
 }
 
+// El emoji del botón en el que se está, con su propio movimiento.
+const MUEVE = { '🚚': 'rueda', '🛒': 'rueda', '📞': 'vibra', '⚖️': 'mece', '📝': 'mece', '🧾': 'mece', '📤': 'sube', '📊': 'sube' };
+function emoji(ico, texto) {
+  return el('div', { class: 'emo', role: 'status' }, el('span', { class: 'm-' + (MUEVE[ico] || 'salta') }, ico), el('i'), el('b', {}, texto));
+}
+
+// Mientras se guarda: aparece en medio y no deja tocar dos veces.
+let esperas = 0, nodoEspera = null;
+async function conEspera(texto, fn) {
+  esperas++;
+  if (!nodoEspera) {
+    nodoEspera = el('div', { class: 'espera' }, emoji(S.sesion ? iconoTab(S.tab) : '🥐', texto));
+    document.body.append(nodoEspera);
+  }
+  try { return await fn(); }
+  finally {
+    esperas--;
+    // Un instante de margen: si se guarda por partes, no parpadea.
+    setTimeout(() => { if (!esperas && nodoEspera) { nodoEspera.remove(); nodoEspera = null; } }, 60);
+  }
+}
+
 async function correr(btn, fn) {
   if (btn) btn.disabled = true;
   try { return await fn(); }
@@ -266,7 +320,13 @@ const cacheVistas = new Map();
 const sinRespuesta = new Map();
 const nuevoOp = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
 
-async function api(action, data) {
+function api(action, data) {
+  // Cambiar un mínimo en la tabla se guarda sin tapar la pantalla.
+  if (action === 'login') return conEspera('Entrando…', () => enviar(action, data));
+  if (LECTURAS.has(action) || action === 'setMinimo') return enviar(action, data);
+  return conEspera('Guardando…', () => enviar(action, data));
+}
+async function enviar(action, data) {
   if (LECTURAS.has(action)) return pedir(action, data);
   const clave = action + JSON.stringify(Object.assign({}, data, { pin: undefined }));
   const previa = sinRespuesta.get(clave);
@@ -715,6 +775,7 @@ const AREAS = {
 const usaInicio = () => !S.sesion.tablet && rol() !== 'produccion';
 const nombreBoton = x => (typeof x === 'function' ? x() : x);
 const tituloTab = t => (t === 'Inicio' ? 'Inicio' : nombreBoton(((rol() === 'almacenista' && BOTONES_ALMACEN[t]) || BOTONES[t] || [0, t])[1]));
+const iconoTab = t => ((rol() === 'almacenista' && BOTONES_ALMACEN[t]) || BOTONES[t] || ['🥐'])[0];
 const irA = t => { S.tab = t; mostrarTab(true); };
 
 async function vInicio(box) {
@@ -788,13 +849,14 @@ async function mostrarTab(usarCache) {
     previo.nodo.addEventListener('input', marca, true);
     previo.nodo.addEventListener('change', marca, true);
     box.replaceChildren(previo.nodo);
-  } else box.replaceChildren(el('p', { class: 'vacio' }, 'Cargando…'));
+  } else box.replaceChildren(el('div', { class: 'cargando' }, emoji(iconoTab(S.tab), 'Cargando…')));
   const fresco = el('div');
   try {
     await vistas[S.tab](fresco);
     if (turno !== S.turno || !S.sesion) return;
     if (vivo && tocado) return; // no pisar lo que la persona ya está escribiendo
     if (guardable) cacheVistas.set(clave, { nodo: fresco, t: Date.now() });
+    if (!vivo) { fresco.className = 'entra'; setTimeout(() => (fresco.className = ''), 700); }
     box.replaceChildren(fresco);
   } catch (e) {
     if (S.sesion && turno === S.turno && !vivo) box.replaceChildren(el('p', { class: 'vacio' }, e.message));
